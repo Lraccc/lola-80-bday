@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { EVENT } from './config/event';
 import { useBackendWarmup } from './hooks/useBackendWarmup';
@@ -23,9 +23,26 @@ function InvitationApp() {
   const backendStatus = useBackendWarmup();
   const [revealed, setRevealed] = useState(false);
   const [guestRefresh, setGuestRefresh] = useState(0);
+  const audioRef = useRef(null);
+
+  // Play music when the intro is finished/clicked through
+  useEffect(() => {
+    if (revealed && audioRef.current) {
+      audioRef.current.play().catch(() => {
+        // Silently catch autoplay policy errors
+      });
+    }
+  }, [revealed]);
 
   return (
     <div className="min-h-dvh bg-cream font-body text-cocoa">
+      <audio
+        ref={audioRef}
+        src="/jahmusic-bellbirds-168140.mp3"
+        loop
+        volume={0.4}
+        preload="auto"
+      />
       <AnimatePresence mode="wait">
         {!revealed ? (
           <IntroSequence
