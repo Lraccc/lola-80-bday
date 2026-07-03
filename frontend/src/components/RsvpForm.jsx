@@ -10,7 +10,6 @@ const WAKE_MESSAGE =
 export default function RsvpForm({ onSuccess }) {
   const [form, setForm] = useState({
     name: '',
-    guestCount: 1,
     message: '',
     nickname: '', // honeypot — humans never see or fill this
   });
@@ -30,12 +29,16 @@ export default function RsvpForm({ onSuccess }) {
       setError('Please tell us your name.');
       return;
     }
+    if (!form.message.trim()) {
+      setError('Please write a short message for Lola Alina.');
+      return;
+    }
 
     setStatus('sending');
     try {
       const res = await submitRsvp({
         name: form.name,
-        guestCount: Number(form.guestCount),
+        guestCount: 1, // invitee-only — plus-ones go through Grace on Messenger
         message: form.message,
         nickname: form.nickname,
       });
@@ -110,44 +113,30 @@ export default function RsvpForm({ onSuccess }) {
           />
         </label>
 
-        <div className="block">
-          <span className="font-body text-xs font-bold uppercase tracking-[0.15em] text-cocoa">
-            Are you bringing a guest?
-          </span>
-          <div className="mt-2 grid grid-cols-2 gap-3">
-            {[
-              { count: 1, label: 'Just me' },
-              { count: 2, label: 'Me + 1 guest' },
-            ].map(({ count, label }) => {
-              const active = Number(form.guestCount) === count;
-              return (
-                <button
-                  key={count}
-                  type="button"
-                  onClick={() => setForm((f) => ({ ...f, guestCount: count }))}
-                  aria-pressed={active}
-                  className={`rounded-xl border px-4 py-3 font-body text-sm font-semibold transition-colors ${
-                    active
-                      ? 'border-rose bg-rose text-white shadow'
-                      : 'border-rose/20 bg-white/70 text-cocoa hover:border-rose/50'
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
+        <div className="rounded-xl bg-blush-light/60 px-4 py-4 text-center ring-1 ring-rose/10">
+          <p className="font-body text-xs leading-relaxed text-cocoa-light sm:text-sm">
+            {EVENT.rsvp.plusOneNote}
+          </p>
+          <a
+            href={EVENT.rsvp.messengerUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex items-center gap-2 rounded-full border border-rose/40 bg-white/80 px-5 py-2.5 font-body text-xs font-semibold uppercase tracking-[0.12em] text-rose transition-colors hover:bg-rose hover:text-white"
+          >
+            💬 {EVENT.rsvp.messengerLabel}
+          </a>
         </div>
 
         <label className="block">
           <span className="font-body text-xs font-bold uppercase tracking-[0.15em] text-cocoa">
-            A message for the celebrant (optional)
+            A message for the celebrant *
           </span>
           <textarea
             value={form.message}
             onChange={set('message')}
             maxLength={500}
             rows={3}
+            required
             placeholder="Happy 80th! …"
             className="mt-2 w-full resize-none rounded-xl border border-rose/20 bg-white/70 px-4 py-3 font-body text-sm text-cocoa placeholder:text-cocoa/35 focus:border-rose focus:outline-none focus:ring-2 focus:ring-rose/20"
           />

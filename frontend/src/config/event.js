@@ -26,8 +26,14 @@ export const EVENT = {
   rsvp: {
     deadlineDisplay: 'July 15, 2026',
     seatsNote:
-      'We have saved seats for you and your loved ones — let us know how many are coming in the RSVP below.',
+      'We have saved a seat just for you — kindly confirm your attendance in the RSVP below.',
     confirmNote: 'Please confirm your attendance on or before',
+    // Invitee-only policy: anyone who wants to bring someone must ask Grace
+    // first via Messenger.
+    plusOneNote:
+      'This invitation admits one seat, reserved just for you. Would you like to bring someone along? Please reach out first:',
+    messengerUrl: 'https://m.me/grace.enero.supmat',
+    messengerLabel: 'Message tita Inday on Messenger',
   },
 
   attire: {
@@ -41,7 +47,7 @@ export const EVENT = {
   },
 
   gifts: {
-    enabled: true,
+    enabled: false, // hidden — gifts are not required
     heading: 'A note on gifts',
     note: 'Your presence is the greatest gift as we celebrate Alina\'s 80th Birthday. If you wish to give a gift, thoughtful presents or a monetary gift would be sincerely appreciated. Thank you for celebrating this special milestone with us.',
   },

@@ -8,8 +8,9 @@ create extension if not exists pgcrypto;
 create table if not exists public.rsvps (
   id          uuid primary key default gen_random_uuid(),
   name        text not null check (char_length(trim(name)) between 1 and 80),
-  guest_count integer not null default 1 check (guest_count between 1 and 2),
-  message     text check (message is null or char_length(message) <= 500),
+  -- Invitee-only: one seat per RSVP. (Kept as a count for API/wall compat.)
+  guest_count integer not null default 1 check (guest_count = 1),
+  message     text not null check (char_length(trim(message)) between 1 and 500),
   -- Every submitted RSVP counts as an acceptance. Flip this to false in the
   -- Supabase table editor to hide an entry from the public guest wall
   -- (e.g. spam, duplicates, or someone who later cancels).

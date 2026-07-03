@@ -1,6 +1,6 @@
 export const MAX_NAME = 80;
 export const MAX_MESSAGE = 500;
-export const MAX_GUESTS = 2; // invitee + at most one guest (a single plus-one)
+export const MAX_GUESTS = 1; // invitee-only — extra seats are requested via Messenger
 
 /**
  * Validate and normalize an RSVP submission.
@@ -25,18 +25,20 @@ export function validateRsvp(body) {
 
   const guestCount = Number(b.guestCount);
   if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > MAX_GUESTS) {
-    errors.push(`Guest count must be a whole number between 1 and ${MAX_GUESTS}.`);
+    errors.push('This invitation admits one seat only.');
   }
 
   const message = typeof b.message === 'string' ? b.message.trim() : '';
-  if (message.length > MAX_MESSAGE) {
+  if (!message) {
+    errors.push('Please write a short message for the celebrant.');
+  } else if (message.length > MAX_MESSAGE) {
     errors.push(`Message must be ${MAX_MESSAGE} characters or fewer.`);
   }
 
   if (errors.length) return { ok: false, errors };
   return {
     ok: true,
-    value: { name, guest_count: guestCount, message: message || null },
+    value: { name, guest_count: guestCount, message },
   };
 }
 
