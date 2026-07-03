@@ -41,6 +41,8 @@ export default function RsvpForm({ onSuccess }) {
       });
       setUpdated(Boolean(res.updated));
       setStatus('done');
+      // Remembered so the photo wall can pre-fill their name.
+      localStorage.setItem('lola80.guestName', form.name.trim());
       onSuccess?.();
     } catch (err) {
       setStatus('idle');

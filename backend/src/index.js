@@ -2,8 +2,19 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
+import multer from 'multer';
 import { supabase } from './supabase.js';
-import { validateRsvp } from './validate.js';
+import {
+  buildConsentUrl,
+  deleteFromOneDrive,
+  exchangeCode,
+  getDownloadUrl,
+  msAppConfigured,
+  onedriveConfigured,
+  setRefreshToken,
+  uploadToOneDrive,
+} from './onedrive.js';
+import { validatePhotoMeta, validateRsvp } from './validate.js';
 
 const app = express();
 const port = process.env.PORT || 3001;
@@ -120,6 +131,217 @@ app.post('/rsvp', rsvpLimiter, async (req, res) => {
   }
 
   res.status(existing ? 200 : 201).json({ rsvp: data, updated: Boolean(existing) });
+});
+
+// ── Photo wall (files live in the host's OneDrive) ──────────────────────────
+const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+const PHOTO_TYPES = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'image/heic': 'heic',
+  'image/heif': 'heif',
+};
+
+function requirePhotos(res) {
+  if (!requireDb(res)) return false;
+  if (!onedriveConfigured()) {
+    res.status(503).json({
+      error: 'The photo wall is not set up yet. Please try again later.',
+    });
+    return false;
+  }
+  return true;
+}
+
+const isMissingTable = (error) =>
+  error.code === 'PGRST205' || /could not find the table/i.test(error.message);
+
+const apiBase = (req) => `${req.protocol}://${req.get('host')}`;
+
+const toPhoto = (req, row) => ({
+  id: row.id,
+  name: row.guest_name,
+  caption: row.caption,
+  url: `${apiBase(req)}/photos/${row.id}/image`,
+  created_at: row.created_at,
+});
+
+app.get('/photos', async (req, res) => {
+  if (!requirePhotos(res)) return;
+
+  const { data, error } = await supabase
+    .from('photos')
+    .select('id, guest_name, caption, created_at')
+    .eq('approved', true)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('[photos]', error.message);
+    return res.status(isMissingTable(error) ? 503 : 500).json({
+      error: 'Could not load the photo wall. Please try again.',
+    });
+  }
+
+  res.json({ photos: data.map((row) => toPhoto(req, row)) });
+});
+
+// Redirects to a short-lived OneDrive download URL so image bytes are served
+// by Microsoft's CDN instead of streaming through this free-tier service.
+app.get('/photos/:id/image', async (req, res) => {
+  if (!requirePhotos(res)) return;
+
+  const { data, error } = await supabase
+    .from('photos')
+    .select('onedrive_item_id')
+    .eq('id', req.params.id)
+    .eq('approved', true)
+    .maybeSingle();
+
+  if (error) {
+    console.error('[photos:image]', error.message);
+    return res.status(500).json({ error: 'Could not load this photo.' });
+  }
+  if (!data) return res.status(404).json({ error: 'Photo not found.' });
+
+  try {
+    const url = await getDownloadUrl(data.onedrive_item_id);
+    res.set('Cache-Control', 'private, max-age=1800');
+    res.redirect(302, url);
+  } catch (err) {
+    console.error('[photos:image]', err.message);
+    res.status(502).json({ error: 'Could not load this photo. Please try again.' });
+  }
+});
+
+const photoLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: {
+    error: 'Too many uploads from this device — please wait a while and try again.',
+  },
+});
+
+const uploadPhoto = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_PHOTO_BYTES, files: 1, fields: 5 },
+  fileFilter: (_req, file, cb) => {
+    if (PHOTO_TYPES[file.mimetype]) return cb(null, true);
+    cb(new Error('Please upload a photo (JPG, PNG, WebP, GIF, or HEIC).'));
+  },
+}).single('photo');
+
+app.post('/photos', photoLimiter, (req, res) => {
+  if (!requirePhotos(res)) return;
+
+  uploadPhoto(req, res, async (uploadError) => {
+    if (uploadError) {
+      const friendly =
+        uploadError instanceof multer.MulterError &&
+        uploadError.code === 'LIMIT_FILE_SIZE'
+          ? `That photo is too large — please keep it under ${MAX_PHOTO_BYTES / 1024 / 1024}MB.`
+          : uploadError.message;
+      return res.status(400).json({ error: friendly });
+    }
+
+    if (!req.file) {
+      return res.status(400).json({ error: 'Please attach a photo.' });
+    }
+
+    const meta = validatePhotoMeta(req.body);
+    if (!meta.ok) {
+      return res
+        .status(400)
+        .json({ error: meta.errors.join(' '), errors: meta.errors });
+    }
+
+    const ext = PHOTO_TYPES[req.file.mimetype];
+    const filename = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
+
+    let itemId;
+    try {
+      itemId = await uploadToOneDrive(req.file.buffer, filename, req.file.mimetype);
+    } catch (err) {
+      console.error('[photos:upload]', err.message);
+      return res
+        .status(502)
+        .json({ error: 'Something went wrong uploading your photo. Please try again.' });
+    }
+
+    const { data, error } = await supabase
+      .from('photos')
+      .insert({ ...meta.value, onedrive_item_id: itemId })
+      .select('id, guest_name, caption, created_at')
+      .single();
+
+    if (error) {
+      console.error('[photos:save]', error.message);
+      // Don't leave an orphaned file in OneDrive if the insert failed.
+      await deleteFromOneDrive(itemId);
+      return res.status(isMissingTable(error) ? 503 : 500).json({
+        error: 'Something went wrong saving your photo. Please try again.',
+      });
+    }
+
+    res.status(201).json({ photo: toPhoto(req, data) });
+  });
+});
+
+// ── OneDrive consent flow on the deployed backend (host-only) ───────────────
+// Visit /auth/onedrive?key=<ADMIN_KEY> to (re)authorize the OneDrive account
+// without any local tooling. Guarded by ADMIN_KEY so guests can't repoint
+// photo storage at their own drive.
+const ADMIN_KEY = process.env.ADMIN_KEY || '';
+
+app.get('/auth/onedrive', (req, res) => {
+  if (!ADMIN_KEY || req.query.key !== ADMIN_KEY) {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
+  if (!msAppConfigured()) {
+    return res
+      .status(503)
+      .json({ error: 'MS_CLIENT_ID / MS_CLIENT_SECRET are not set.' });
+  }
+  res.redirect(
+    buildConsentUrl(`${apiBase(req)}/auth/onedrive/callback`, ADMIN_KEY)
+  );
+});
+
+app.get('/auth/onedrive/callback', async (req, res) => {
+  if (!ADMIN_KEY || req.query.state !== ADMIN_KEY) {
+    return res.status(403).send('Forbidden');
+  }
+  if (!req.query.code) {
+    return res
+      .status(400)
+      .send(`Sign-in failed: ${req.query.error_description || 'no code returned'}`);
+  }
+
+  try {
+    const refreshToken = await exchangeCode(
+      req.query.code,
+      `${apiBase(req)}/auth/onedrive/callback`
+    );
+    // Live immediately for this process; the env var keeps it across restarts.
+    setRefreshToken(refreshToken);
+    res.type('html').send(`
+      <div style="font-family:sans-serif;max-width:40rem;margin:3rem auto;line-height:1.6">
+        <h2>✅ OneDrive connected!</h2>
+        <p>The photo wall works right now. To keep it working after the
+        service restarts (the free tier restarts often), save this value as
+        the <code>MS_REFRESH_TOKEN</code> environment variable of the backend
+        service in the Render dashboard:</p>
+        <textarea readonly rows="6" style="width:100%" onclick="this.select()">${refreshToken}</textarea>
+        <p>Then you can close this tab.</p>
+      </div>
+    `);
+  } catch (err) {
+    console.error('[auth:onedrive]', err.message);
+    res.status(500).send(`Token exchange failed: ${err.message}`);
+  }
 });
 
 app.use((_req, res) => res.status(404).json({ error: 'Not found' }));

@@ -6,8 +6,18 @@ import IntroSequence from './components/IntroSequence';
 import Invitation from './components/Invitation';
 import RsvpForm from './components/RsvpForm';
 import GuestWall from './components/GuestWall';
+import MemoryWall from './components/MemoryWall';
+import Slideshow from './components/Slideshow';
+
+// Event-day projector mode: open the site with ?slideshow in the URL.
+const IS_SLIDESHOW = new URLSearchParams(window.location.search).has('slideshow');
 
 export default function App() {
+  if (IS_SLIDESHOW) return <Slideshow />;
+  return <InvitationApp />;
+}
+
+function InvitationApp() {
   // Starts pinging /health immediately so the free-tier backend wakes up
   // while the intro plays.
   const backendStatus = useBackendWarmup();
@@ -33,10 +43,16 @@ export default function App() {
           >
             <Invitation />
 
-            <section className="mx-auto grid max-w-6xl gap-8 px-4 pb-16 pt-4 lg:grid-cols-2">
+            <section className="mx-auto grid max-w-6xl gap-8 px-4 pb-8 pt-4 lg:grid-cols-2">
               <RsvpForm onSuccess={() => setGuestRefresh((n) => n + 1)} />
               <GuestWall refreshKey={guestRefresh} />
             </section>
+
+            {EVENT.memoryWall.enabled && (
+              <section className="mx-auto max-w-6xl px-4 pb-16">
+                <MemoryWall />
+              </section>
+            )}
 
             <footer className="pb-10 text-center">
               <p className="font-script text-3xl text-rose">

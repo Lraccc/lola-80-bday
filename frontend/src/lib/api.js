@@ -40,3 +40,10 @@ export const submitRsvp = (payload) =>
     body: JSON.stringify(payload),
     timeoutMs: 15000,
   });
+
+export const getPhotos = () => request('/photos', { timeoutMs: 15000 });
+
+// formData: { photo: File, name: string, caption?: string }
+// (No Content-Type header — the browser sets the multipart boundary.)
+export const submitPhoto = (formData) =>
+  request('/photos', { method: 'POST', body: formData, timeoutMs: 90000 });

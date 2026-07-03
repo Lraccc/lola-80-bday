@@ -24,3 +24,25 @@ create index if not exists rsvps_accepted_created_idx
 -- RLS — so with RLS enabled and NO policies defined, the public anon key
 -- cannot read or write this table at all. All access goes through the API.
 alter table public.rsvps enable row level security;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- Photo wall: guests upload a picture of themselves with Lola.
+-- (The image files live in a folder in the host's OneDrive, uploaded via the
+-- backend + Microsoft Graph; this table holds the metadata.)
+-- ─────────────────────────────────────────────────────────────────────────────
+
+create table if not exists public.photos (
+  id               uuid primary key default gen_random_uuid(),
+  guest_name       text not null check (char_length(trim(guest_name)) between 1 and 80),
+  caption          text check (caption is null or char_length(caption) <= 140),
+  onedrive_item_id text not null,
+  -- Flip to false in the table editor to hide a photo from the gallery
+  -- and the event slideshow.
+  approved         boolean not null default true,
+  created_at       timestamptz not null default now()
+);
+
+create index if not exists photos_approved_created_idx
+  on public.photos (approved, created_at);
+
+alter table public.photos enable row level security;

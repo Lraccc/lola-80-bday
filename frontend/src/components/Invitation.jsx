@@ -136,6 +136,17 @@ export default function Invitation() {
             </>
           )}
 
+          {EVENT.gifts.enabled && EVENT.gifts.note && (
+            <>
+              <h3 className="mt-10 font-script text-3xl text-gold-deep sm:text-4xl">
+                {EVENT.gifts.heading}
+              </h3>
+              <p className="mx-auto mt-3 max-w-md font-body text-xs leading-relaxed text-cocoa-light sm:text-sm">
+                {EVENT.gifts.note}
+              </p>
+            </>
+          )}
+
           <p className="mt-10 font-script text-5xl text-sage-deep sm:text-6xl">
             See you!
           </p>

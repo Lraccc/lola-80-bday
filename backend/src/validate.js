@@ -39,3 +39,27 @@ export function validateRsvp(body) {
     value: { name, guest_count: guestCount, message: message || null },
   };
 }
+
+export const MAX_CAPTION = 140;
+
+/** Validate the metadata accompanying a photo upload. */
+export function validatePhotoMeta(body) {
+  const b = body && typeof body === 'object' ? body : {};
+  const errors = [];
+
+  const name =
+    typeof b.name === 'string' ? b.name.trim().replace(/\s+/g, ' ') : '';
+  if (!name) {
+    errors.push('Please tell us your name.');
+  } else if (name.length > MAX_NAME) {
+    errors.push(`Name must be ${MAX_NAME} characters or fewer.`);
+  }
+
+  const caption = typeof b.caption === 'string' ? b.caption.trim() : '';
+  if (caption.length > MAX_CAPTION) {
+    errors.push(`Caption must be ${MAX_CAPTION} characters or fewer.`);
+  }
+
+  if (errors.length) return { ok: false, errors };
+  return { ok: true, value: { guest_name: name, caption: caption || null } };
+}

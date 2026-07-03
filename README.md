@@ -139,3 +139,32 @@ Add a rewrite rule (Static Site → Redirects/Rewrites): `/*` → `/index.html`
 | `GET /health` | Wake-up ping; no DB touch, returns `{ ok: true }` |
 | `GET /guests` | Accepted guests + total headcount for the guest wall |
 | `POST /rsvp` | `{ name, guestCount, message? }` — validated, rate-limited (10/15min/IP), honeypot-protected; re-submitting the same name updates the existing RSVP instead of duplicating it |
+| `GET /photos` | Approved photo-wall entries (name, caption, image URL) |
+| `GET /photos/:id/image` | 302-redirects to a short-lived OneDrive download URL |
+| `POST /photos` | Multipart upload (`photo` + `name` + optional `caption`), ≤8MB, images only, rate-limited (20/15min/IP); file is stored in the host's OneDrive |
+
+## 6. Photo wall & OneDrive
+
+Guests can upload a photo of themselves with Lola ("Memories with Lola"
+section). Files are stored in a folder in the host's **OneDrive** (default:
+`Lola 80th Photos`, override with `ONEDRIVE_FOLDER`); Supabase only keeps the
+metadata (`photos` table — flip `approved` to `false` to hide an entry).
+
+One-time setup:
+
+1. [portal.azure.com](https://portal.azure.com) → **Microsoft Entra ID → App
+   registrations → New registration**. Supported account types: include
+   **Personal Microsoft accounts**; Redirect URI (type **Web**):
+   `http://localhost:5555/callback`.
+2. Copy the **Application (client) ID** → `MS_CLIENT_ID`. Then **Certificates
+   & secrets → New client secret** — copy the secret **Value** →
+   `MS_CLIENT_SECRET` (both in `backend/.env`).
+3. From `backend/`, run `node scripts/get-onedrive-token.js`, open the printed
+   URL, sign in with the OneDrive account that should receive the photos, and
+   approve. The script writes `MS_REFRESH_TOKEN` into `backend/.env`.
+4. Set the same four `MS_*` vars (plus `ONEDRIVE_FOLDER` if customized) in the
+   Render backend's environment.
+
+**Event day:** open `https://<your-frontend>/?slideshow` for a fullscreen,
+auto-advancing slideshow of every uploaded photo (refreshes itself every few
+minutes) — or just open the OneDrive folder and use its built-in slideshow.

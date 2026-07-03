@@ -25,7 +25,8 @@ export const EVENT = {
 
   rsvp: {
     deadlineDisplay: 'July 15, 2026',
-    seatsNote: 'We have reserved two (2) seats for you and your guest.',
+    seatsNote:
+      'We have saved seats for you and your loved ones — let us know how many are coming in the RSVP below.',
     confirmNote: 'Please confirm your attendance on or before',
     maxPartySize: 6, // largest party size selectable in the RSVP form
   },
@@ -40,6 +41,12 @@ export const EVENT = {
     note: 'Please refrain from wearing champagne brown and gold, as these are reserved for the celebrant.',
   },
 
+  gifts: {
+    enabled: true,
+    heading: 'A note on gifts',
+    note: 'Your presence is the greatest gift as we celebrate Alina\'s 80th Birthday. If you wish to give a gift, thoughtful presents or a monetary gift would be sincerely appreciated. Thank you for celebrating this special milestone with us.',
+  },
+
   surprise: {
     enabled: true,
     heading: "Shh… it's a surprise!",
@@ -49,6 +56,14 @@ export const EVENT = {
   guestWall: {
     heading: "Who's celebrating with us",
     showMessages: true, // set false to hide guests' messages from the wall
+  },
+
+  memoryWall: {
+    enabled: true,
+    heading: 'Memories with Lola',
+    subheading:
+      'Share a photo of you together with Lola Alina — we’ll shine them on the big screen during the celebration.',
+    maxUploadMB: 8,
   },
 };
 
