@@ -5,6 +5,8 @@
  * short-lived access tokens and rotates the refresh token in memory.
  */
 
+import { supabase } from './supabase.js';
+
 const GRAPH = 'https://graph.microsoft.com/v1.0';
 const SCOPE = 'https://graph.microsoft.com/Files.ReadWrite offline_access';
 
@@ -13,19 +15,58 @@ const clientSecret = process.env.MS_CLIENT_SECRET;
 const tenant = process.env.MS_TENANT || 'common';
 const FOLDER = process.env.ONEDRIVE_FOLDER || 'Lola 80th Photos';
 
+// The env var only bootstraps the very first authorization; once a token is
+// persisted to Supabase, that becomes the source of truth (see loadPersistedTokens).
 let currentRefreshToken = process.env.MS_REFRESH_TOKEN;
 let cached = { accessToken: null, expiresAt: 0 };
 let folderReady = false;
+let pendingRefresh = null;
 
 export const onedriveConfigured = () =>
   Boolean(clientId && clientSecret && currentRefreshToken);
 
 export const msAppConfigured = () => Boolean(clientId && clientSecret);
 
+// Microsoft rotates the refresh token on every use, so we persist the latest
+// one (plus the current access token) to a single Supabase row. This survives
+// the free tier's frequent restarts — otherwise the process would fall back to
+// the stale env var and force the host to re-run the consent flow each time.
+const TOKEN_ROW_ID = 1;
+
+async function loadPersistedTokens() {
+  if (!supabase) return;
+  const { data, error } = await supabase
+    .from('onedrive_tokens')
+    .select('refresh_token, access_token, expires_at')
+    .eq('id', TOKEN_ROW_ID)
+    .maybeSingle();
+  if (error) {
+    console.warn('[onedrive] could not read persisted token:', error.message);
+    return;
+  }
+  if (data?.refresh_token) currentRefreshToken = data.refresh_token;
+  if (data?.access_token && data.expires_at) {
+    cached = { accessToken: data.access_token, expiresAt: Number(data.expires_at) };
+  }
+}
+
+async function persistTokens() {
+  if (!supabase) return;
+  const { error } = await supabase.from('onedrive_tokens').upsert({
+    id: TOKEN_ROW_ID,
+    refresh_token: currentRefreshToken,
+    access_token: cached.accessToken,
+    expires_at: cached.expiresAt,
+    updated_at: new Date().toISOString(),
+  });
+  if (error) console.warn('[onedrive] could not persist token:', error.message);
+}
+
 /** Swap in a freshly minted refresh token (e.g. from the consent callback). */
-export function setRefreshToken(token) {
+export async function setRefreshToken(token) {
   currentRefreshToken = token;
   cached = { accessToken: null, expiresAt: 0 };
+  await persistTokens();
 }
 
 const CONSENT_SCOPE = 'offline_access Files.ReadWrite';
@@ -67,18 +108,37 @@ export async function exchangeCode(code, redirectUri) {
   return data.refresh_token;
 }
 
-if (!onedriveConfigured()) {
-  console.warn(
-    '[onedrive] MS_CLIENT_ID / MS_CLIENT_SECRET / MS_REFRESH_TOKEN are not all ' +
-      'set — photo upload and the photo wall will return 503 until they are.'
-  );
+/**
+ * Load any persisted token from Supabase before serving traffic so
+ * onedriveConfigured() reflects reality, then warn if the account still isn't
+ * connected. Call this once at startup.
+ */
+export async function initOneDrive() {
+  await loadPersistedTokens();
+  if (!onedriveConfigured()) {
+    console.warn(
+      '[onedrive] not connected — the photo wall and uploads return 503. Visit ' +
+        '/auth/onedrive?key=<ADMIN_KEY> to authorize the OneDrive account.'
+    );
+  }
 }
 
 async function getAccessToken() {
   if (cached.accessToken && Date.now() < cached.expiresAt - 60000) {
     return cached.accessToken;
   }
+  // Collapse concurrent callers (e.g. a photo wall firing many image redirects
+  // at once) onto a single refresh, so we don't race Microsoft's token
+  // rotation against itself and invalidate the token we just minted.
+  if (!pendingRefresh) {
+    pendingRefresh = refreshAccessToken().finally(() => {
+      pendingRefresh = null;
+    });
+  }
+  return pendingRefresh;
+}
 
+async function refreshAccessToken() {
   const res = await fetch(
     `https://login.microsoftonline.com/${tenant}/oauth2/v2.0/token`,
     {
@@ -103,8 +163,10 @@ async function getAccessToken() {
     accessToken: data.access_token,
     expiresAt: Date.now() + data.expires_in * 1000,
   };
-  // Microsoft rotates refresh tokens; keep the newest for this process's life.
+  // Microsoft rotates refresh tokens; keep the newest and persist it so a
+  // restart doesn't fall back to a now-invalid token.
   if (data.refresh_token) currentRefreshToken = data.refresh_token;
+  await persistTokens();
   return cached.accessToken;
 }
 

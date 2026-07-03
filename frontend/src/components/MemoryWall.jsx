@@ -60,16 +60,8 @@ export default function MemoryWall() {
             {EVENT.memoryWall.heading}
           </h3>
         </span>
-        <span className="flex shrink-0 items-center gap-2 font-body text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-rose/70">
-          <span className="hidden sm:inline">{open ? 'Hide' : 'Open'}</span>
-          <motion.svg
-            animate={{ rotate: open ? 180 : 0 }}
-            transition={{ duration: 0.4 }}
-            viewBox="0 0 12 8"
-            className="h-2.5 w-4 fill-rose"
-          >
-            <path d="M1.4 0 6 4.6 10.6 0 12 1.4l-6 6-6-6z" />
-          </motion.svg>
+        <span className="shrink-0 rounded-full border border-rose/40 bg-rose/5 px-4 py-2 font-body text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-rose transition-colors group-hover:bg-rose group-hover:text-white sm:text-xs">
+          {open ? 'Tap to close' : 'Please open this 👉'}
         </span>
       </button>
 

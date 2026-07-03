@@ -46,3 +46,22 @@ create index if not exists photos_approved_created_idx
   on public.photos (approved, created_at);
 
 alter table public.photos enable row level security;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- OneDrive auth: a single row (id = 1) holding the current Microsoft tokens.
+-- Microsoft issues single-use refresh tokens — every access-token exchange
+-- returns a new one and invalidates the old. The backend writes the latest
+-- token back here so the connection survives the free tier's frequent restarts
+-- instead of falling back to the stale MS_REFRESH_TOKEN env var (which is only
+-- used to bootstrap the very first authorization).
+-- ─────────────────────────────────────────────────────────────────────────────
+
+create table if not exists public.onedrive_tokens (
+  id            integer primary key,
+  refresh_token text,
+  access_token  text,
+  expires_at    bigint,
+  updated_at    timestamptz not null default now()
+);
+
+alter table public.onedrive_tokens enable row level security;

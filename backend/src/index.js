@@ -9,6 +9,7 @@ import {
   deleteFromOneDrive,
   exchangeCode,
   getDownloadUrl,
+  initOneDrive,
   msAppConfigured,
   onedriveConfigured,
   setRefreshToken,
@@ -325,17 +326,14 @@ app.get('/auth/onedrive/callback', async (req, res) => {
       req.query.code,
       `${apiBase(req)}/auth/onedrive/callback`
     );
-    // Live immediately for this process; the env var keeps it across restarts.
-    setRefreshToken(refreshToken);
+    // Persisted to Supabase, so it survives restarts automatically — no more
+    // copying the token into the Render dashboard by hand.
+    await setRefreshToken(refreshToken);
     res.type('html').send(`
       <div style="font-family:sans-serif;max-width:40rem;margin:3rem auto;line-height:1.6">
         <h2>✅ OneDrive connected!</h2>
-        <p>The photo wall works right now. To keep it working after the
-        service restarts (the free tier restarts often), save this value as
-        the <code>MS_REFRESH_TOKEN</code> environment variable of the backend
-        service in the Render dashboard:</p>
-        <textarea readonly rows="6" style="width:100%" onclick="this.select()">${refreshToken}</textarea>
-        <p>Then you can close this tab.</p>
+        <p>The photo wall is live and the connection has been saved — it will
+        keep working across restarts automatically. You can close this tab.</p>
       </div>
     `);
   } catch (err) {
@@ -346,6 +344,10 @@ app.get('/auth/onedrive/callback', async (req, res) => {
 
 app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 
-app.listen(port, () => {
-  console.log(`API listening on http://localhost:${port}`);
+// Load the persisted OneDrive token (if any) before accepting traffic, then
+// start listening regardless — the server must boot even if Supabase is down.
+initOneDrive().finally(() => {
+  app.listen(port, () => {
+    console.log(`API listening on http://localhost:${port}`);
+  });
 });
