@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-cream text-cocoa antialiased;
+}
+
+/* Soft watercolor wash used behind the invitation sections */
+.watercolor-wash {
+  background-image:
+    radial-gradient(60rem 40rem at -10% -10%, rgba(236, 156, 190, 0.14), transparent 60%),
+    radial-gradient(50rem 35rem at 110% 15%, rgba(174, 198, 161, 0.16), transparent 60%),
+    radial-gradient(45rem 40rem at 50% 115%, rgba(239, 194, 209, 0.18), transparent 60%);
+}

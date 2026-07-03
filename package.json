@@ -1,0 +1,12 @@
+{
+  "name": "lola-80-bday",
+  "private": true,
+  "description": "Digital invitation for Lola Alina's 80th birthday — monorepo (frontend + backend)",
+  "scripts": {
+    "install:all": "cd backend && npm install && cd ../frontend && npm install",
+    "dev": "concurrently -n api,web -c green,magenta \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
