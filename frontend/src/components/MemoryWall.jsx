@@ -50,7 +50,7 @@ export default function MemoryWall() {
         type="button"
         onClick={toggle}
         aria-expanded={open}
-        className="group flex w-full items-center justify-between gap-4 px-6 py-6 text-left sm:px-10"
+        className="group flex w-full flex-col items-start gap-3 px-6 py-6 text-left sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-10"
       >
         <span className="flex items-center gap-3">
           <span className="text-2xl leading-none sm:text-3xl" aria-hidden="true">
