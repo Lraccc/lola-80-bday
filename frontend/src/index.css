@@ -10,10 +10,47 @@ body {
   @apply bg-cream text-cocoa antialiased;
 }
 
+/* Feathered edges for artwork cutouts from the printed card (InvCard.jpg),
+   so rectangular crops melt into the panel background. Each mask keeps the
+   anchored edge crisp and fades the sides facing the card's content. */
+.mask-corner-tl {
+  -webkit-mask-image: radial-gradient(140% 140% at 0% 0%, #000 56%, transparent 88%);
+  mask-image: radial-gradient(140% 140% at 0% 0%, #000 56%, transparent 88%);
+}
+.mask-corner-tr {
+  -webkit-mask-image: radial-gradient(140% 140% at 100% 0%, #000 56%, transparent 88%);
+  mask-image: radial-gradient(140% 140% at 100% 0%, #000 56%, transparent 88%);
+}
+.mask-corner-bl {
+  -webkit-mask-image: radial-gradient(140% 140% at 0% 100%, #000 56%, transparent 88%);
+  mask-image: radial-gradient(140% 140% at 0% 100%, #000 56%, transparent 88%);
+}
+.mask-corner-br {
+  -webkit-mask-image: radial-gradient(140% 140% at 100% 100%, #000 56%, transparent 88%);
+  mask-image: radial-gradient(140% 140% at 100% 100%, #000 56%, transparent 88%);
+}
+.mask-top {
+  -webkit-mask-image: radial-gradient(85% 105% at 50% 0%, #000 50%, transparent 88%);
+  mask-image: radial-gradient(85% 105% at 50% 0%, #000 50%, transparent 88%);
+}
+.mask-bottom {
+  -webkit-mask-image: radial-gradient(85% 105% at 50% 100%, #000 55%, transparent 92%);
+  mask-image: radial-gradient(85% 105% at 50% 100%, #000 55%, transparent 92%);
+}
+.mask-fade-b {
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 97%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 97%);
+}
+.mask-soft {
+  -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, #000 52%, transparent 90%);
+  mask-image: radial-gradient(70% 70% at 50% 50%, #000 52%, transparent 90%);
+}
+
 /* Soft watercolor wash used behind the invitation sections */
 .watercolor-wash {
   background-image:
-    radial-gradient(60rem 40rem at -10% -10%, rgba(236, 156, 190, 0.14), transparent 60%),
-    radial-gradient(50rem 35rem at 110% 15%, rgba(174, 198, 161, 0.16), transparent 60%),
-    radial-gradient(45rem 40rem at 50% 115%, rgba(239, 194, 209, 0.18), transparent 60%);
+    radial-gradient(60rem 40rem at -10% -10%, rgba(236, 156, 190, 0.16), transparent 60%),
+    radial-gradient(50rem 35rem at 110% 15%, rgba(174, 198, 161, 0.18), transparent 60%),
+    radial-gradient(40rem 30rem at 85% 90%, rgba(201, 162, 75, 0.08), transparent 60%),
+    radial-gradient(45rem 40rem at 50% 115%, rgba(239, 194, 209, 0.2), transparent 60%);
 }

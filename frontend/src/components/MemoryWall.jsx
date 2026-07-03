@@ -46,21 +46,27 @@ export default function MemoryWall() {
 
   return (
     <div className="overflow-hidden rounded-3xl bg-cream shadow-xl ring-1 ring-rose/10">
-      <button type="button" onClick={toggle} className="group w-full px-6 py-8 text-center sm:px-10">
-        <h3 className="font-script text-4xl text-rose sm:text-5xl">
-          {EVENT.memoryWall.heading}
-        </h3>
-        <Flourish className="mx-auto mt-2 w-40" />
-        <p className="mx-auto mt-4 max-w-lg font-body text-xs leading-relaxed text-cocoa-light sm:text-sm">
-          {EVENT.memoryWall.subheading}
-        </p>
-        <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-rose/30 px-5 py-2 font-body text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-rose transition-colors group-hover:bg-rose group-hover:text-white">
-          {open ? 'Hide the photos' : 'Add & view photos 📸'}
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={open}
+        className="group flex w-full items-center justify-between gap-4 px-6 py-6 text-left sm:px-10"
+      >
+        <span className="flex items-center gap-3">
+          <span className="text-2xl leading-none sm:text-3xl" aria-hidden="true">
+            📸
+          </span>
+          <h3 className="font-script text-3xl text-rose sm:text-4xl">
+            {EVENT.memoryWall.heading}
+          </h3>
+        </span>
+        <span className="flex shrink-0 items-center gap-2 font-body text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-rose/70">
+          <span className="hidden sm:inline">{open ? 'Hide' : 'Open'}</span>
           <motion.svg
             animate={{ rotate: open ? 180 : 0 }}
             transition={{ duration: 0.4 }}
             viewBox="0 0 12 8"
-            className="h-2 w-3 fill-current"
+            className="h-2.5 w-4 fill-rose"
           >
             <path d="M1.4 0 6 4.6 10.6 0 12 1.4l-6 6-6-6z" />
           </motion.svg>
@@ -78,6 +84,10 @@ export default function MemoryWall() {
             className="overflow-hidden"
           >
             <div className="px-6 pb-10 sm:px-10">
+              <Flourish className="mx-auto w-40" />
+              <p className="mx-auto mb-6 mt-4 max-w-lg text-center font-body text-xs leading-relaxed text-cocoa-light sm:text-sm">
+                {EVENT.memoryWall.subheading}
+              </p>
               <UploadCard
                 onUploaded={(photo) => setPhotos((p) => [photo, ...(p || [])])}
               />

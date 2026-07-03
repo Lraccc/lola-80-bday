@@ -20,7 +20,7 @@ export const EVENT = {
     name: 'PBB Farmhouse, Door 7, Dizon Compound',
     address: 'Matina Aplaya Road, Davao City',
     mapsUrl:
-      'https://www.google.com/maps/search/?api=1&query=Matina+Aplaya+Road%2C+Davao+City',
+      'https://maps.app.goo.gl/u6MrrPMcfbnEc5Mw7',
   },
 
   rsvp: {
