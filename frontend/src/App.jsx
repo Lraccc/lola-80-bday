@@ -21,18 +21,20 @@ function InvitationApp() {
   // Starts pinging /health immediately so the free-tier backend wakes up
   // while the intro plays.
   const backendStatus = useBackendWarmup();
+  const [hasStarted, setHasStarted] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [guestRefresh, setGuestRefresh] = useState(0);
   const audioRef = useRef(null);
 
-  // Play music when the intro is finished/clicked through
-  useEffect(() => {
-    if (revealed && audioRef.current) {
+  const handleStart = () => {
+    // Play music when user clicks start button
+    if (audioRef.current) {
       audioRef.current.play().catch(() => {
         // Silently catch autoplay policy errors
       });
     }
-  }, [revealed]);
+    setHasStarted(true);
+  };
 
   return (
     <div className="min-h-dvh bg-cream font-body text-cocoa">
@@ -44,7 +46,26 @@ function InvitationApp() {
         preload="auto"
       />
       <AnimatePresence mode="wait">
-        {!revealed ? (
+        {!hasStarted ? (
+          <motion.div
+            key="start"
+            className="flex h-dvh items-center justify-center"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.8 }}
+          >
+            <button
+              onClick={handleStart}
+              className="group relative inline-flex items-center justify-center gap-3 rounded-full bg-rose px-8 py-4 font-script text-2xl text-cream shadow-lg transition-all hover:scale-105 hover:shadow-xl active:scale-95"
+            >
+              <span>Begin</span>
+              <span className="inline-block transition-transform group-hover:translate-x-1">
+                →
+              </span>
+            </button>
+          </motion.div>
+        ) : !revealed ? (
           <IntroSequence
             key="intro"
             backendStatus={backendStatus}
