@@ -1,6 +1,6 @@
 export const MAX_NAME = 80;
 export const MAX_MESSAGE = 500;
-export const MAX_GUESTS = 10;
+export const MAX_GUESTS = 2; // invitee + at most one guest (a single plus-one)
 
 /**
  * Validate and normalize an RSVP submission.

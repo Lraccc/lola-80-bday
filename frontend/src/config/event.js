@@ -28,7 +28,6 @@ export const EVENT = {
     seatsNote:
       'We have saved seats for you and your loved ones — let us know how many are coming in the RSVP below.',
     confirmNote: 'Please confirm your attendance on or before',
-    maxPartySize: 6, // largest party size selectable in the RSVP form
   },
 
   attire: {

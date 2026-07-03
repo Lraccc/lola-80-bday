@@ -110,24 +110,34 @@ export default function RsvpForm({ onSuccess }) {
           />
         </label>
 
-        <label className="block">
+        <div className="block">
           <span className="font-body text-xs font-bold uppercase tracking-[0.15em] text-cocoa">
-            How many of you are coming? (including you)
+            Are you bringing a guest?
           </span>
-          <select
-            value={form.guestCount}
-            onChange={set('guestCount')}
-            className="mt-2 w-full rounded-xl border border-rose/20 bg-white/70 px-4 py-3 font-body text-sm text-cocoa focus:border-rose focus:outline-none focus:ring-2 focus:ring-rose/20"
-          >
-            {Array.from({ length: EVENT.rsvp.maxPartySize }, (_, i) => i + 1).map(
-              (n) => (
-                <option key={n} value={n}>
-                  {n} {n === 1 ? 'guest' : 'guests'}
-                </option>
-              )
-            )}
-          </select>
-        </label>
+          <div className="mt-2 grid grid-cols-2 gap-3">
+            {[
+              { count: 1, label: 'Just me' },
+              { count: 2, label: 'Me + 1 guest' },
+            ].map(({ count, label }) => {
+              const active = Number(form.guestCount) === count;
+              return (
+                <button
+                  key={count}
+                  type="button"
+                  onClick={() => setForm((f) => ({ ...f, guestCount: count }))}
+                  aria-pressed={active}
+                  className={`rounded-xl border px-4 py-3 font-body text-sm font-semibold transition-colors ${
+                    active
+                      ? 'border-rose bg-rose text-white shadow'
+                      : 'border-rose/20 bg-white/70 text-cocoa hover:border-rose/50'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         <label className="block">
           <span className="font-body text-xs font-bold uppercase tracking-[0.15em] text-cocoa">
