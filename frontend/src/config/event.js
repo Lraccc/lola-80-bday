@@ -78,10 +78,10 @@ export const EVENT = {
 
 export const INTRO = {
   durationsMs: {
-    hush: 5000,
-    bloom: 7000,
-    flutter: 7000,
-    glow: 8000,
+    hush: 4000,
+    bloom: 5000,
+    flutter: 5000,
+    glow: 5000,
     seal: 3000, // minimum dwell on the final scene before the button may show
   },
   maxExtraWaitMs: 30000,
