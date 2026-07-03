@@ -43,16 +43,13 @@ function InvitationApp() {
           >
             <Invitation />
 
-            <section className="mx-auto grid max-w-6xl gap-8 px-4 pb-8 pt-4 lg:grid-cols-2">
-              <RsvpForm onSuccess={() => setGuestRefresh((n) => n + 1)} />
+            <section className="mx-auto grid max-w-6xl items-start gap-8 px-4 pb-16 pt-4 lg:grid-cols-2">
+              <div className="grid gap-8">
+                <RsvpForm onSuccess={() => setGuestRefresh((n) => n + 1)} />
+                {EVENT.memoryWall.enabled && <MemoryWall />}
+              </div>
               <GuestWall refreshKey={guestRefresh} />
             </section>
-
-            {EVENT.memoryWall.enabled && (
-              <section className="mx-auto max-w-6xl px-4 pb-16">
-                <MemoryWall />
-              </section>
-            )}
 
             <footer className="pb-10 text-center">
               <p className="font-script text-3xl text-rose">

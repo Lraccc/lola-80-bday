@@ -9,11 +9,15 @@ const WAKE_MESSAGE =
   'The photo wall is still waking up — please give it a few seconds and try again.';
 
 export default function MemoryWall() {
+  const [open, setOpen] = useState(false);
+  const [everOpened, setEverOpened] = useState(false);
   const [photos, setPhotos] = useState(null); // null = loading, [] = empty
   const [loadFailed, setLoadFailed] = useState(false);
   const [lightbox, setLightbox] = useState(null);
 
+  // Photos are only fetched once the card is first expanded.
   useEffect(() => {
+    if (!everOpened) return;
     let cancelled = false;
     let timer;
 
@@ -33,19 +37,50 @@ export default function MemoryWall() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, []);
+  }, [everOpened]);
+
+  const toggle = () => {
+    setOpen((o) => !o);
+    setEverOpened(true);
+  };
 
   return (
-    <div className="rounded-3xl bg-cream px-6 py-10 shadow-xl ring-1 ring-rose/10 sm:px-10">
-      <h3 className="text-center font-script text-4xl text-rose sm:text-5xl">
-        {EVENT.memoryWall.heading}
-      </h3>
-      <Flourish className="mx-auto mt-2 w-40" />
-      <p className="mx-auto mt-4 max-w-lg text-center font-body text-xs leading-relaxed text-cocoa-light sm:text-sm">
-        {EVENT.memoryWall.subheading}
-      </p>
+    <div className="overflow-hidden rounded-3xl bg-cream shadow-xl ring-1 ring-rose/10">
+      <button type="button" onClick={toggle} className="group w-full px-6 py-8 text-center sm:px-10">
+        <h3 className="font-script text-4xl text-rose sm:text-5xl">
+          {EVENT.memoryWall.heading}
+        </h3>
+        <Flourish className="mx-auto mt-2 w-40" />
+        <p className="mx-auto mt-4 max-w-lg font-body text-xs leading-relaxed text-cocoa-light sm:text-sm">
+          {EVENT.memoryWall.subheading}
+        </p>
+        <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-rose/30 px-5 py-2 font-body text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-rose transition-colors group-hover:bg-rose group-hover:text-white">
+          {open ? 'Hide the photos' : 'Add & view photos 📸'}
+          <motion.svg
+            animate={{ rotate: open ? 180 : 0 }}
+            transition={{ duration: 0.4 }}
+            viewBox="0 0 12 8"
+            className="h-2 w-3 fill-current"
+          >
+            <path d="M1.4 0 6 4.6 10.6 0 12 1.4l-6 6-6-6z" />
+          </motion.svg>
+        </span>
+      </button>
 
-      <UploadCard onUploaded={(photo) => setPhotos((p) => [photo, ...(p || [])])} />
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            key="body"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.5, ease: 'easeInOut' }}
+            className="overflow-hidden"
+          >
+            <div className="px-6 pb-10 sm:px-10">
+              <UploadCard
+                onUploaded={(photo) => setPhotos((p) => [photo, ...(p || [])])}
+              />
 
       {photos === null && !loadFailed && (
         <div className="mt-10 flex flex-col items-center text-center">
@@ -94,6 +129,11 @@ export default function MemoryWall() {
           ))}
         </div>
       )}
+
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {lightbox && (
@@ -189,7 +229,7 @@ function UploadCard({ onUploaded }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-auto mt-8 max-w-xl rounded-2xl bg-white/60 p-5 ring-1 ring-rose/10"
+      className="mx-auto max-w-xl rounded-2xl bg-white/60 p-5 ring-1 ring-rose/10"
     >
       <div className="flex flex-col gap-4 sm:flex-row">
         {/* photo picker / preview */}
