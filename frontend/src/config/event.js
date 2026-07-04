@@ -33,7 +33,7 @@ export const EVENT = {
     plusOneNote:
       'This invitation admits one seat, reserved just for you. Would you like to bring someone along? Please reach out first:',
     messengerUrl: 'https://m.me/grace.enero.supmat',
-    messengerLabel: 'Message tita Inday on Messenger',
+    messengerLabel: 'Message Grace Tampus on Messenger',
   },
 
   attire: {
