@@ -4,6 +4,9 @@
 
 html {
   scroll-behavior: smooth;
+  /* Always render light; ignore the device's dark-mode preference so
+     backgrounds and form controls never get auto-darkened on mobile. */
+  color-scheme: light;
 }
 
 body {
