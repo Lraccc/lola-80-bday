@@ -21,6 +21,17 @@ function colorOf(name) {
   return AVATAR_COLORS[hash % AVATAR_COLORS.length];
 }
 
+const MAX_MESSAGE_LENGTH = 150;
+
+function truncateMessage(message, maxLength = MAX_MESSAGE_LENGTH) {
+  if (message.length <= maxLength) return { full: message, truncated: message, isTruncated: false };
+  return {
+    full: message,
+    truncated: message.substring(0, maxLength) + '…',
+    isTruncated: true,
+  };
+}
+
 /**
  * The wall of guests who have RSVP'd. Retries quietly every few seconds
  * while the backend is still waking up, so a cold start shows a friendly
@@ -28,6 +39,7 @@ function colorOf(name) {
  */
 export default function GuestWall({ refreshKey }) {
   const [state, setState] = useState({ status: 'loading', guests: [], totalGuests: 0 });
+  const [expandedMessages, setExpandedMessages] = useState(new Set());
 
   useEffect(() => {
     let cancelled = false;
@@ -113,9 +125,36 @@ export default function GuestWall({ refreshKey }) {
                     )}
                   </p>
                   {EVENT.guestWall.showMessages && g.message && (
-                    <p className="mt-1 break-words font-display text-sm italic leading-snug text-cocoa-light">
-                      “{g.message}”
-                    </p>
+                    <div className="mt-1">
+                      {(() => {
+                        const isExpanded = expandedMessages.has(g.id);
+                        const { truncated, full, isTruncated } = truncateMessage(g.message);
+                        return (
+                          <>
+                            <p className="break-words font-display text-sm italic leading-snug text-cocoa-light">
+                              "{isExpanded ? full : truncated}"
+                            </p>
+                            {isTruncated && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const updated = new Set(expandedMessages);
+                                  if (isExpanded) {
+                                    updated.delete(g.id);
+                                  } else {
+                                    updated.add(g.id);
+                                  }
+                                  setExpandedMessages(updated);
+                                }}
+                                className="mt-1 font-body text-xs font-semibold text-rose hover:underline"
+                              >
+                                {isExpanded ? 'See less' : 'See more'}
+                              </button>
+                            )}
+                          </>
+                        );
+                      })()}
+                    </div>
                   )}
                 </div>
               </motion.li>
