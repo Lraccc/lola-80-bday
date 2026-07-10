@@ -24,7 +24,7 @@ export const EVENT = {
   },
 
   rsvp: {
-    deadlineDisplay: 'July 15, 2026',
+    deadlineDisplay: 'July 17, 2026',
     seatsNote:
       'We have saved a seat just for you — kindly confirm your attendance in the RSVP below.',
     confirmNote: 'Please confirm your attendance on or before',
@@ -37,13 +37,13 @@ export const EVENT = {
   },
 
   attire: {
-    guest: 'Semi-formal',
+    guest: 'Semi Formal',
     celebrantLabel: 'Celebrant motif',
-    // Mauve + gold — the celebrant's colors from the card
-    celebrantColors: ['#8E5265', '#C9A24B'],
-    // Dusty pinks — the guest motif swatches from the card
-    motifColors: ['#B4718A', '#C98BA3', '#E0AEC1'],
-    note: 'Please refrain from wearing champagne brown and gold, as these are reserved for the celebrant.',
+    // Gold — the celebrant's color from the revised card
+    celebrantColors: ['#CAA300'],
+    // Guest motif swatches sampled from the revised card
+    motifColors: ['#4E2930', '#7D4C52', '#838075', '#CDB2B7'],
+    note: 'Please refrain from wearing gold, as it is reserved for the celebrant.',
   },
 
   gifts: {

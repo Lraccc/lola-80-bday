@@ -391,8 +391,8 @@ export function FloatingButterflies({ className = '' }) {
   const flock = useMemo(
     () => [
       { left: '5%',  top: '15%', w: 'w-10 sm:w-14', primary: '#EC9CBE', secondary: '#F6D7E0', dur: 7.5, delay: 0.1, drift: 20,  rise: -16 },
-      { left: '82%', top: '9%',  w: 'w-12 sm:w-16', primary: '#E390B4', secondary: '#F3CBDC', dur: 9,   delay: 0.5, drift: -24, rise: -12 },
-      { left: '77%', top: '60%', w: 'w-9 sm:w-12',  primary: '#EFB3CC', secondary: '#FBE4EE', dur: 8.2, delay: 1.1, drift: 16,  rise: -20 },
+      { left: '47%', top: '26%', w: 'w-12 sm:w-16', primary: '#E390B4', secondary: '#F3CBDC', dur: 9,   delay: 0.5, drift: -24, rise: -12 },
+      { left: '92%', top: '55%', w: 'w-9 sm:w-12',  primary: '#EFB3CC', secondary: '#FBE4EE', dur: 8.2, delay: 1.1, drift: 16,  rise: -20 },
       { left: '11%', top: '68%', w: 'hidden w-8 sm:block sm:w-11', primary: '#DD8FB2', secondary: '#F6D7E0', dur: 8.8, delay: 0.8, drift: -14, rise: -18 },
     ],
     []

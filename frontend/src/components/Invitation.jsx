@@ -118,54 +118,43 @@ export default function Invitation() {
             <h3 className="mt-10 font-script text-4xl text-sage-deep sm:text-5xl">
               Attire
             </h3>
-            <div className="mx-auto mt-5 grid max-w-md grid-cols-3 items-start gap-3 sm:gap-5">
-              {/* guest gown */}
+            <div className="mx-auto mt-5 grid max-w-sm grid-cols-2 items-start gap-6">
+              {/* guest + motif swatches */}
               <div className="flex flex-col items-center">
-                <img src="/decor/gown.webp" alt="" className="mask-soft w-16 sm:w-20" />
-                <p className="mt-2 font-body text-[0.65rem] font-bold uppercase tracking-[0.2em] text-cocoa">
+                <p className="font-body text-[0.65rem] font-bold uppercase tracking-[0.2em] text-cocoa">
                   Guest
                 </p>
-                <p className="mt-1 font-display text-base italic text-cocoa-light sm:text-lg">
+                <p className="mt-1 font-body text-sm font-bold text-forest sm:text-base">
                   {EVENT.attire.guest}
                 </p>
-              </div>
-
-              {/* celebrant motif */}
-              <div className="flex flex-col items-center pt-2">
-                <p className="font-body text-[0.65rem] font-bold uppercase tracking-[0.2em] text-cocoa">
-                  {EVENT.attire.celebrantLabel}
-                </p>
-                <div className="mt-3 flex justify-center gap-2">
-                  {EVENT.attire.celebrantColors.map((c) => (
-                    <span
-                      key={c}
-                      className="h-5 w-5 rounded-full ring-1 ring-black/10"
-                      style={{ backgroundColor: c }}
-                      title={c}
-                    />
-                  ))}
-                </div>
-                <p className="mt-3 font-body text-[0.65rem] leading-relaxed text-cocoa-light">
-                  {EVENT.attire.note}
-                </p>
-              </div>
-
-              {/* motif suit */}
-              <div className="flex flex-col items-center">
-                <img src="/decor/suit.webp" alt="" className="mask-soft w-16 sm:w-20" />
-                <p className="mt-2 font-body text-[0.65rem] font-bold uppercase tracking-[0.2em] text-cocoa">
+                <p className="mt-4 font-body text-[0.65rem] font-bold uppercase tracking-[0.2em] text-cocoa">
                   Motif
                 </p>
-                <div className="mt-2 flex justify-center gap-2">
+                <div className="mt-2 flex justify-center -space-x-2">
                   {EVENT.attire.motifColors.map((c) => (
                     <span
                       key={c}
-                      className="h-4 w-4 rounded-full ring-1 ring-black/10"
+                      className="h-7 w-7 rounded-full ring-2 ring-[#FAE0E3]"
                       style={{ backgroundColor: c }}
                       title={c}
                     />
                   ))}
                 </div>
+              </div>
+
+              {/* celebrant motif — gold gown from the card */}
+              <div className="flex flex-col items-center">
+                <p className="font-body text-[0.65rem] font-bold uppercase tracking-[0.2em] text-cocoa">
+                  {EVENT.attire.celebrantLabel}
+                </p>
+                <img
+                  src="/decor/gown-gold.webp"
+                  alt=""
+                  className="mt-3 w-28 select-none sm:w-32"
+                />
+                <p className="mt-3 font-body text-[0.65rem] font-bold leading-relaxed text-cocoa">
+                  {EVENT.attire.note}
+                </p>
               </div>
             </div>
 
