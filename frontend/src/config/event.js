@@ -65,9 +65,9 @@ export const EVENT = {
 
   memoryWall: {
     enabled: true,
-    heading: 'Memories with Lola',
+    heading: 'Memories with Alyn',
     subheading:
-      'Share a photo of you together with Lola Alina — we’ll shine them on the big screen during the celebration.',
+      'Share a photo of you together with Alina — we’ll shine them on the big screen during the celebration.',
     maxUploadMB: 8,
   },
 };
