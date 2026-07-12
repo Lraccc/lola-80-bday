@@ -57,10 +57,12 @@ export default function SiteNav() {
 
   return (
     <>
-      {/* Slim sticky header — quick jumps to the interactive sections */}
-      <header className="sticky top-0 z-40 border-b border-rose/10 bg-cream/85 backdrop-blur-md">
-        <nav className="mx-auto flex max-w-6xl items-center justify-center gap-3 px-4 py-2.5 sm:justify-between">
-          <span className="hidden font-script text-2xl leading-none text-rose sm:block">
+      {/* Floating pill header — detached from the edges, hovering over the
+          content. pointer-events pass through the transparent margins so only
+          the pill itself is interactive. */}
+      <header className="pointer-events-none sticky top-0 z-40 flex justify-center px-3 pt-3 sm:pt-4">
+        <nav className="pointer-events-auto flex items-center gap-2 rounded-full border border-rose/15 bg-cream/85 px-3 py-2 shadow-lg shadow-rose/20 backdrop-blur-md sm:gap-5 sm:px-5">
+          <span className="hidden pl-2 font-script text-2xl leading-none text-rose sm:block">
             {EVENT.celebrant.name} at {EVENT.celebrant.age}
           </span>
           <ul className="flex items-center gap-1 sm:gap-2">
@@ -69,7 +71,7 @@ export default function SiteNav() {
                 <a
                   href={`#${l.id}`}
                   onClick={scrollTo(l.id)}
-                  className="rounded-full px-3 py-1.5 font-body text-[0.7rem] font-semibold uppercase tracking-[0.15em] text-forest transition-colors hover:bg-forest hover:text-cream sm:text-xs"
+                  className="block rounded-full px-3 py-1.5 font-body text-[0.7rem] font-semibold uppercase tracking-[0.15em] text-forest transition-colors hover:bg-forest hover:text-cream sm:text-xs"
                 >
                   {l.label}
                 </a>
