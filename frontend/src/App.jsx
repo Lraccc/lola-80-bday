@@ -7,6 +7,7 @@ import Invitation from './components/Invitation';
 import RsvpForm from './components/RsvpForm';
 import GuestWall from './components/GuestWall';
 import MemoryWall from './components/MemoryWall';
+import SiteNav from './components/SiteNav';
 import Slideshow from './components/Slideshow';
 
 // Event-day projector mode: open the site with ?slideshow in the URL.
@@ -79,14 +80,24 @@ function InvitationApp() {
             transition={{ duration: 1.2 }}
             className="watercolor-wash"
           >
+            <SiteNav />
+
             <Invitation />
 
             <section className="mx-auto grid max-w-6xl items-start gap-8 px-4 pb-16 pt-4 lg:grid-cols-2">
               <div className="grid gap-8">
-                <RsvpForm onSuccess={() => setGuestRefresh((n) => n + 1)} />
-                {EVENT.memoryWall.enabled && <MemoryWall />}
+                <div id="rsvp" className="scroll-mt-24">
+                  <RsvpForm onSuccess={() => setGuestRefresh((n) => n + 1)} />
+                </div>
+                {EVENT.memoryWall.enabled && (
+                  <div id="memories" className="scroll-mt-24">
+                    <MemoryWall />
+                  </div>
+                )}
               </div>
-              <GuestWall refreshKey={guestRefresh} />
+              <div id="guests" className="scroll-mt-24">
+                <GuestWall refreshKey={guestRefresh} />
+              </div>
             </section>
 
             <footer className="pb-10 text-center">
