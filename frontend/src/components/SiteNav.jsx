@@ -16,7 +16,7 @@ const scrollTo = (id) => (e) => {
  */
 export default function SiteNav() {
   const links = [
-    { id: 'rsvp', label: 'RSVP' },
+    { id: 'rsvp', label: 'Confirm Inv' },
     EVENT.memoryWall.enabled && { id: 'memories', label: 'Memories' },
     { id: 'guests', label: 'Guests' },
   ].filter(Boolean);
