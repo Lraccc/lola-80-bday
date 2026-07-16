@@ -13,7 +13,7 @@ export default function TributeVideo() {
   return (
     <motion.div
       {...fadeUp}
-      className="rounded-3xl bg-cream px-6 py-10 shadow-xl ring-1 ring-rose/10 sm:px-10"
+      className="rounded-3xl bg-cream px-6 py-5 shadow-xl ring-1 ring-rose/10 sm:px-10"
     >
       <span className="block text-center text-3xl leading-none" aria-hidden="true">
         🎥
@@ -27,7 +27,7 @@ export default function TributeVideo() {
       </p>
 
       <video
-        className="mx-auto mt-8 w-full max-w-sm rounded-2xl bg-black shadow-lg ring-1 ring-rose/10"
+        className="mx-auto mt-6 w-full max-w-sm rounded-2xl bg-black shadow-lg ring-1 ring-rose/10"
         controls
         playsInline
         preload="metadata"

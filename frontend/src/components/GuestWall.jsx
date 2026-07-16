@@ -67,7 +67,7 @@ export default function GuestWall({ refreshKey }) {
   }, [refreshKey]);
 
   return (
-    <div className="rounded-3xl bg-cream px-6 py-10 shadow-xl ring-1 ring-rose/10 sm:px-10">
+    <div className="rounded-3xl bg-cream px-6 py-5 shadow-xl ring-1 ring-rose/10 sm:px-10">
       <h3 className="text-center font-script text-4xl text-rose sm:text-5xl">
         {EVENT.guestWall.heading}
       </h3>
@@ -99,7 +99,7 @@ export default function GuestWall({ refreshKey }) {
           <p className="mt-4 text-center font-body text-xs uppercase tracking-[0.25em] text-cocoa-light">
             {state.totalGuests} {state.totalGuests === 1 ? 'guest' : 'guests'} celebrating
           </p>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2">
             {state.guests.map((g, i) => (
               <motion.li
                 key={g.id}

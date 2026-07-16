@@ -128,7 +128,7 @@ export default function RsvpForm({ onSuccess }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-3xl bg-cream px-6 py-10 shadow-xl ring-1 ring-rose/10 sm:px-10"
+      className="rounded-3xl bg-cream px-6 py-5 shadow-xl ring-1 ring-rose/10 sm:px-10"
     >
       <h3 className="text-center font-script text-4xl text-rose sm:text-5xl">
         Will you be there?
@@ -142,7 +142,7 @@ export default function RsvpForm({ onSuccess }) {
         .
       </p>
 
-      <div className="mt-8 space-y-5">
+      <div className="mt-6 space-y-5">
         <label className="block">
           <span className="font-body text-xs font-bold uppercase tracking-[0.15em] text-cocoa">
             Your name *
