@@ -7,6 +7,7 @@ import Invitation from './components/Invitation';
 import RsvpForm from './components/RsvpForm';
 import GuestWall from './components/GuestWall';
 import MemoryWall from './components/MemoryWall';
+import TributeVideo from './components/TributeVideo';
 import SiteNav from './components/SiteNav';
 import Slideshow from './components/Slideshow';
 
@@ -88,6 +89,9 @@ function InvitationApp() {
               <div className="grid gap-8">
                 <div id="rsvp" className="scroll-mt-24">
                   <RsvpForm onSuccess={() => setGuestRefresh((n) => n + 1)} />
+                </div>
+                <div id="video" className="scroll-mt-24">
+                  <TributeVideo />
                 </div>
                 {EVENT.memoryWall.enabled && (
                   <div id="memories" className="scroll-mt-24">

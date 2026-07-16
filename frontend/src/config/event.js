@@ -70,6 +70,13 @@ export const EVENT = {
       'Share a photo of you together with Alina — we’ll shine them on the big screen during the celebration.',
     maxUploadMB: 8,
   },
+
+  tributeVideo: {
+    enabled: true,
+    heading: 'A Little Tribute',
+    subheading: 'A short video made with love, just for Lola Alina’s big day.',
+    videoCredit: 'Jay-ar',
+  },
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
