@@ -15,10 +15,10 @@ export default function TributeVideo() {
       {...fadeUp}
       className="rounded-3xl bg-cream px-6 py-5 shadow-xl ring-1 ring-rose/10 sm:px-10"
     >
-      <span className="block text-center text-3xl leading-none" aria-hidden="true">
-        🎥
-      </span>
-      <h3 className="mt-2 text-center font-script text-4xl text-rose sm:text-5xl">
+      <h3 className="flex items-center justify-center gap-3 text-center font-script text-4xl text-rose sm:text-5xl">
+        <span className="text-3xl leading-none" aria-hidden="true">
+          🎥
+        </span>
         {EVENT.tributeVideo.heading}
       </h3>
       <Flourish className="mx-auto mt-2 w-40" />
