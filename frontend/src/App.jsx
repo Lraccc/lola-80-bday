@@ -82,6 +82,7 @@ function InvitationApp() {
             className="watercolor-wash"
           >
             <SiteNav />
+            <TributeVideo />
 
             <Invitation />
 
@@ -89,9 +90,6 @@ function InvitationApp() {
               <div className="grid gap-8">
                 <div id="rsvp" className="scroll-mt-24">
                   <RsvpForm onSuccess={() => setGuestRefresh((n) => n + 1)} />
-                </div>
-                <div id="video" className="scroll-mt-24">
-                  <TributeVideo />
                 </div>
                 {EVENT.memoryWall.enabled && (
                   <div id="memories" className="scroll-mt-24">

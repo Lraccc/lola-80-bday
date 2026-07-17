@@ -269,32 +269,18 @@ function SealScene({ canOpen, waitingCaption, onOpen }) {
     <Scene className="bg-gradient-to-b from-blush-light via-blush to-blush-deep">
       <FallingPetals count={8} />
 
-      {/* the sealed invitation */}
-      <motion.div
+      {/* the tribute video — loops silently while the invitation is prepared */}
+      <motion.video
         initial={{ y: 40, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 1.6, ease: 'easeOut' }}
-        className="relative z-10 w-64 rounded-lg bg-cream p-1 shadow-2xl sm:w-80"
-      >
-        <div className="relative overflow-hidden rounded-md border border-gold/30 px-6 pb-10 pt-8 text-center">
-          <p className="font-display text-xs uppercase tracking-[0.35em] text-cocoa-light">
-            You are invited
-          </p>
-          <p className="mt-3 font-script text-3xl text-rose sm:text-4xl">
-            80 years loved
-          </p>
-          <Flower className="absolute -bottom-5 -left-5 w-16 opacity-70" petals="#EFC2D1" />
-          <Flower className="absolute -right-4 -top-4 w-12 opacity-70" petals="#EC9CBE" />
-        </div>
-        {/* wax seal */}
-        <motion.div
-          animate={{ scale: [1, 1.06, 1] }}
-          transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute -bottom-6 left-1/2 flex h-14 w-14 -translate-x-1/2 items-center justify-center rounded-full bg-mauve shadow-lg ring-4 ring-mauve-deep/30"
-        >
-          <span className="font-script text-2xl text-gold">80</span>
-        </motion.div>
-      </motion.div>
+        className="relative z-10 max-h-[55vh] w-72 max-w-full rounded-2xl shadow-2xl sm:w-96"
+        src="/lola.mp4"
+        autoPlay
+        loop
+        muted
+        playsInline
+      />
 
       <div className="relative z-10 mt-14 min-h-[7rem]">
         <AnimatePresence mode="wait">
