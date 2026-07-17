@@ -2,12 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useAnimationControls } from 'framer-motion';
 
 const EDGE = 12; // keep the pill at least this far inside the viewport
+const TAP_SLOP_PX = 8; // press→release movement below this counts as a tap
 
 /**
  * "Play me" pill that drifts slowly around the screen. Guests can also grab
  * and drop it anywhere; it resumes drifting from wherever it lands. Tapping
  * it opens the tribute video in a modal — muted, so the background music
  * keeps playing underneath.
+ *
+ * Taps are detected from raw pointer coordinates rather than framer's tap
+ * gesture: the pill is a moving target, and the built-in gesture cancels
+ * when the element slides out from under a stationary pointer. Pressing the
+ * pill also freezes the drift so it holds still under the finger.
  */
 export default function TributeVideo() {
   const [open, setOpen] = useState(false);
@@ -16,8 +22,7 @@ export default function TributeVideo() {
   const boundsRef = useRef(null);
   const drift = useAnimationControls();
   const driftId = useRef(0);
-  const dragging = useRef(false);
-  const suppressTap = useRef(false);
+  const pressAt = useRef(null);
 
   // A random spot fully inside the viewport (transforms from a top-left base).
   const nextSpot = () => {
@@ -29,10 +34,11 @@ export default function TributeVideo() {
     };
   };
 
-  // Glide from spot to spot until grabbed or unmounted.
+  // Glide from spot to spot until frozen. Each call invalidates any previous
+  // loop, so it is always safe to call again.
   const startDrifting = async () => {
     const id = ++driftId.current;
-    while (id === driftId.current && !dragging.current) {
+    while (id === driftId.current) {
       await drift.start({
         ...nextSpot(),
         transition: { duration: 9 + Math.random() * 5, ease: 'easeInOut' },
@@ -40,12 +46,14 @@ export default function TributeVideo() {
     }
   };
 
+  const stopDrifting = () => {
+    driftId.current++;
+    drift.stop();
+  };
+
   useEffect(() => {
     startDrifting();
-    return () => {
-      driftId.current++;
-      drift.stop();
-    };
+    return stopDrifting;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -77,24 +85,31 @@ export default function TributeVideo() {
         dragConstraints={boundsRef}
         dragElastic={0.08}
         dragMomentum={false}
-        onDragStart={() => {
-          dragging.current = true;
-          suppressTap.current = true; // the release of a drag is not a tap
-          driftId.current++;
-          drift.stop();
-        }}
-        onDragEnd={() => {
-          dragging.current = false;
-          startDrifting();
-          setTimeout(() => (suppressTap.current = false), 0);
-        }}
         animate={drift}
         initial={{ x: EDGE, y: window.innerHeight - 100 }}
+        onPointerDown={(e) => {
+          // Freeze so the pill holds still under the finger.
+          stopDrifting();
+          pressAt.current = { x: e.clientX, y: e.clientY };
+        }}
+        onPointerUp={(e) => {
+          const p = pressAt.current;
+          pressAt.current = null;
+          if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) < TAP_SLOP_PX) {
+            setOpen(true);
+          }
+          startDrifting();
+        }}
+        onPointerCancel={() => {
+          pressAt.current = null;
+          startDrifting();
+        }}
         className="fixed left-0 top-0 z-40 cursor-grab active:cursor-grabbing"
       >
         <motion.button
-          onTap={() => {
-            if (!suppressTap.current) setOpen(true);
+          onClick={(e) => {
+            // Pointer taps are handled above; this covers keyboard activation.
+            if (e.detail === 0) setOpen(true);
           }}
           animate={{ scale: [1, 1.05, 1] }}
           transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
