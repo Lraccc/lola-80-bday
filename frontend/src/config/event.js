@@ -24,7 +24,7 @@ export const EVENT = {
   },
 
   rsvp: {
-    deadlineDisplay: 'July 17, 2026',
+    deadlineDisplay: 'July 30, 2026',
     seatsNote:
       'We have saved a seat just for you — kindly confirm your attendance in the RSVP below.',
     confirmNote: 'Please confirm your attendance on or before',
