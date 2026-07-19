@@ -16,6 +16,7 @@ import {
   uploadToOneDrive,
 } from './onedrive.js';
 import { validatePhotoMeta, validateRsvp } from './validate.js';
+import { validateGreeting } from './validate.js';
 
 const app = express();
 const port = process.env.PORT || 3001;
@@ -132,6 +133,113 @@ app.post('/rsvp', rsvpLimiter, async (req, res) => {
   }
 
   res.status(existing ? 200 : 201).json({ rsvp: data, updated: Boolean(existing) });
+});
+
+const MAX_GREETING_BYTES = 40 * 1024 * 1024;
+const GREETING_TYPES = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'image/heic': 'heic',
+  'image/heif': 'heif',
+  'video/mp4': 'mp4',
+  'video/webm': 'webm',
+  'video/quicktime': 'mov',
+};
+
+const greetingLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 8,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: {
+    error: 'Too many greeting submissions from this device — please wait a while and try again.',
+  },
+});
+
+const uploadGreeting = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_GREETING_BYTES, files: 2, fields: 5 },
+  fileFilter: (_req, file, cb) => {
+    if (GREETING_TYPES[file.mimetype]) return cb(null, true);
+    cb(new Error('Please upload one picture and one video greeting.'));
+  },
+}).fields([
+  { name: 'photo', maxCount: 1 },
+  { name: 'video', maxCount: 1 },
+]);
+
+app.post('/greetings', greetingLimiter, (req, res) => {
+  if (!requireDb(res)) return;
+
+  uploadGreeting(req, res, async (uploadError) => {
+    if (uploadError) {
+      const friendly =
+        uploadError instanceof multer.MulterError &&
+        uploadError.code === 'LIMIT_FILE_SIZE'
+          ? `Each greeting file must be under ${MAX_GREETING_BYTES / 1024 / 1024}MB.`
+          : uploadError.message;
+      return res.status(400).json({ error: friendly });
+    }
+
+    const photo = req.files?.photo?.[0];
+    const video = req.files?.video?.[0];
+    if (!photo) {
+      return res.status(400).json({ error: 'Please attach a picture greeting.' });
+    }
+    if (!video) {
+      return res.status(400).json({ error: 'Please attach a video greeting.' });
+    }
+
+    const result = validateGreeting(req.body);
+    if (!result.ok) {
+      return res
+        .status(400)
+        .json({ error: result.errors.join(' '), errors: result.errors });
+    }
+
+    const photoExt = GREETING_TYPES[photo.mimetype];
+    const videoExt = GREETING_TYPES[video.mimetype];
+    const photoFilename = `${Date.now()}-${crypto.randomUUID()}-photo.${photoExt}`;
+    const videoFilename = `${Date.now()}-${crypto.randomUUID()}-video.${videoExt}`;
+
+    let photoItemId;
+    let videoItemId;
+    try {
+      photoItemId = await uploadToOneDrive(photo.buffer, photoFilename, photo.mimetype);
+      videoItemId = await uploadToOneDrive(video.buffer, videoFilename, video.mimetype);
+    } catch (err) {
+      console.error('[greetings:upload]', err.message);
+      if (photoItemId) await deleteFromOneDrive(photoItemId);
+      if (videoItemId) await deleteFromOneDrive(videoItemId);
+      return res.status(502).json({
+        error: 'Something went wrong uploading your greeting. Please try again.',
+      });
+    }
+
+    const { data, error } = await supabase
+      .from('greetings')
+      .insert({
+        guest_name: result.value.name,
+        message: result.value.message,
+        photo_item_id: photoItemId,
+        video_item_id: videoItemId,
+      })
+      .select('id, guest_name, message, created_at')
+      .single();
+
+    if (error) {
+      console.error('[greetings:save]', error.message);
+      await deleteFromOneDrive(photoItemId);
+      await deleteFromOneDrive(videoItemId);
+      return res.status(500).json({
+        error: 'Something went wrong saving your greeting. Please try again.',
+      });
+    }
+
+    res.status(201).json({ greeting: data });
+  });
 });
 
 // ── Photo wall (files live in the host's OneDrive) ──────────────────────────

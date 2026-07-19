@@ -41,6 +41,13 @@ export const submitRsvp = (payload) =>
     timeoutMs: 15000,
   });
 
+export const submitGreeting = (formData) =>
+  request('/greetings', {
+    method: 'POST',
+    body: formData,
+    timeoutMs: 45000,
+  });
+
 export const getPhotos = () => request('/photos', { timeoutMs: 15000 });
 
 // formData: { photo: File, name: string, caption?: string }

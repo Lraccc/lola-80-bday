@@ -36,6 +36,13 @@ export const EVENT = {
     messengerLabel: 'Message Grace Tampus on Messenger',
   },
 
+  greetings: {
+    heading: "Can't attend? Send a greeting",
+    buttonLabel: 'Send a video greeting',
+    intro:
+      'Even if you are unable to attend the celebration, you can still help us greet and surprise our dearest Lola Alina on her 80th birthday with your heartfelt messages and well wishes.',
+  },
+
   attire: {
     guest: 'Semi Formal',
     celebrantLabel: 'Celebrant motif',
@@ -96,6 +103,7 @@ export const INTRO = {
     flutter: ['…eighty years of love…', 'Carried gently, like wings.'],
     glow: ['…and a lifetime of beautiful memories.', 'Today, we celebrate them all.'],
     seal: ['Your invitation is ready.', 'With love, from the family.'],
+    cantAttendButton: "Can't attend? Send a greeting",
     waiting: [
       'Lighting the candles…',
       'Arranging the flowers…',

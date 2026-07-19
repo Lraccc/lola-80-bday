@@ -27,6 +27,26 @@ create index if not exists rsvps_accepted_created_idx
 alter table public.rsvps enable row level security;
 
 -- ─────────────────────────────────────────────────────────────────────────────
+-- Can’t-attend greetings: a photo + video message for Lola Alina.
+-- Files live in OneDrive; the table stores the metadata and message.
+-- ─────────────────────────────────────────────────────────────────────────────
+
+create table if not exists public.greetings (
+  id               uuid primary key default gen_random_uuid(),
+  guest_name       text not null check (char_length(trim(guest_name)) between 1 and 80),
+  message          text not null check (char_length(trim(message)) between 1 and 500),
+  photo_item_id    text not null,
+  video_item_id    text not null,
+  approved         boolean not null default true,
+  created_at       timestamptz not null default now()
+);
+
+create index if not exists greetings_approved_created_idx
+  on public.greetings (approved, created_at);
+
+alter table public.greetings enable row level security;
+
+-- ─────────────────────────────────────────────────────────────────────────────
 -- Photo wall: guests upload a picture of themselves with Lola.
 -- (The image files live in a folder in the host's OneDrive, uploaded via the
 -- backend + Microsoft Graph; this table holds the metadata.)

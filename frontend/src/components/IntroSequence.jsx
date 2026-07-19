@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { INTRO } from '../config/event';
 import { Butterfly, FallingPetals, Flower, Sparkles } from './decor';
+import NoAttendanceForm from './NoAttendanceForm';
 
 const SCENES = ['hush', 'bloom', 'flutter', 'glow', 'seal'];
 const SEEN_KEY = 'lola80.seenIntro';
@@ -18,6 +19,7 @@ export default function IntroSequence({ backendStatus, onFinish }) {
   const [waitedOut, setWaitedOut] = useState(false);
   const [waitingIndex, setWaitingIndex] = useState(0);
   const [showSkip, setShowSkip] = useState(false);
+  const [showGreetingForm, setShowGreetingForm] = useState(false);
 
   const scene = SCENES[sceneIndex];
   const isSeal = scene === 'seal';
@@ -95,7 +97,27 @@ export default function IntroSequence({ backendStatus, onFinish }) {
             canOpen={canOpen}
             waitingCaption={INTRO.copy.waiting[waitingIndex]}
             onOpen={finish}
+            onOpenGreeting={() => setShowGreetingForm(true)}
           />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showGreetingForm && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 z-20 flex items-center justify-center bg-black/45 px-4 py-6 backdrop-blur-sm"
+          >
+            <NoAttendanceForm
+              onClose={() => setShowGreetingForm(false)}
+              onSuccess={() => {
+                setShowGreetingForm(false);
+                finish();
+              }}
+            />
+          </motion.div>
         )}
       </AnimatePresence>
 
@@ -264,7 +286,7 @@ function GlowScene() {
   );
 }
 
-function SealScene({ canOpen, waitingCaption, onOpen }) {
+function SealScene({ canOpen, waitingCaption, onOpen, onOpenGreeting }) {
   return (
     <Scene className="bg-gradient-to-b from-blush-light via-blush to-blush-deep">
       <FallingPetals count={8} />
@@ -300,6 +322,12 @@ function SealScene({ canOpen, waitingCaption, onOpen }) {
                 className="mt-5 rounded-full bg-rose px-8 py-3 font-body text-sm font-semibold uppercase tracking-[0.2em] text-white shadow-lg transition-all hover:bg-rose-deep hover:shadow-xl active:scale-95"
               >
                 {INTRO.copy.openButton}
+              </button>
+              <button
+                onClick={onOpenGreeting}
+                className="mt-3 rounded-full border border-rose/30 bg-white/65 px-6 py-2.5 font-body text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-rose-deep transition-colors hover:border-rose/50 hover:bg-white"
+              >
+                {INTRO.copy.cantAttendButton}
               </button>
             </motion.div>
           ) : (
