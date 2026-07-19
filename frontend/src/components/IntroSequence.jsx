@@ -69,17 +69,10 @@ export default function IntroSequence({ backendStatus, onFinish }) {
     return () => clearInterval(t);
   }, [isSeal, canOpen]);
 
-  // Only offer the skip link once the viewer reaches the seal scene,
-  // where they can choose whether to open the invitation or use the
-  // no-attendance greeting flow.
+  // Offer the skip link before the seal scene, then hide it once the
+  // viewer reaches the choice screen.
   useEffect(() => {
-    if (!isSeal) {
-      setShowSkip(false);
-      return;
-    }
-
-    const t = setTimeout(() => setShowSkip(true), seenBefore ? 2000 : 6000);
-    return () => clearTimeout(t);
+    setShowSkip(!isSeal);
   }, [isSeal, seenBefore]);
 
   const finish = () => {
@@ -140,7 +133,7 @@ export default function IntroSequence({ backendStatus, onFinish }) {
         ))}
       </div>
 
-      {showSkip && isSeal && (
+      {showSkip && !isSeal && (
         <motion.button
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
