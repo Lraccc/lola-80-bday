@@ -75,14 +75,16 @@ export default function IntroSequence({ backendStatus, onFinish }) {
     setShowSkip(!isSeal);
   }, [isSeal, seenBefore]);
 
-  const finish = () => {
+  const finish = (mode = 'attending') => {
     try {
       localStorage.setItem(SEEN_KEY, '1');
     } catch {
       /* private browsing — no matter */
     }
-    onFinish();
+    onFinish(mode);
   };
+
+  const skipToSeal = () => setSceneIndex(SCENES.length - 1);
 
   return (
     <div className="relative h-dvh overflow-hidden bg-cream">
@@ -96,7 +98,7 @@ export default function IntroSequence({ backendStatus, onFinish }) {
             key="seal"
             canOpen={canOpen}
             waitingCaption={INTRO.copy.waiting[waitingIndex]}
-            onOpen={finish}
+            onOpen={() => finish('attending')}
             onOpenGreeting={() => setShowGreetingForm(true)}
           />
         )}
@@ -114,7 +116,7 @@ export default function IntroSequence({ backendStatus, onFinish }) {
               onClose={() => setShowGreetingForm(false)}
               onSuccess={() => {
                 setShowGreetingForm(false);
-                finish();
+                finish('declined');
               }}
             />
           </motion.div>
@@ -137,7 +139,7 @@ export default function IntroSequence({ backendStatus, onFinish }) {
         <motion.button
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          onClick={finish}
+          onClick={skipToSeal}
           className="absolute bottom-5 right-5 z-10 rounded-full px-4 py-2 font-body text-xs tracking-wide text-cocoa/60 transition-colors hover:bg-cocoa/5 hover:text-cocoa"
         >
           {INTRO.copy.skip} →

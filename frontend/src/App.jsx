@@ -7,9 +7,9 @@ import Invitation from './components/Invitation';
 import RsvpForm from './components/RsvpForm';
 import GuestWall from './components/GuestWall';
 import MemoryWall from './components/MemoryWall';
-import TributeVideo from './components/TributeVideo';
 import SiteNav from './components/SiteNav';
 import Slideshow from './components/Slideshow';
+import ThankYouScreen from './components/ThankYouScreen';
 
 // Event-day projector mode: open the site with ?slideshow in the URL.
 const IS_SLIDESHOW = new URLSearchParams(window.location.search).has('slideshow');
@@ -25,6 +25,7 @@ function InvitationApp() {
   const backendStatus = useBackendWarmup();
   const [hasStarted, setHasStarted] = useState(false);
   const [revealed, setRevealed] = useState(false);
+  const [attendanceMode, setAttendanceMode] = useState('attending');
   const [guestRefresh, setGuestRefresh] = useState(0);
   const audioRef = useRef(null);
 
@@ -71,8 +72,13 @@ function InvitationApp() {
           <IntroSequence
             key="intro"
             backendStatus={backendStatus}
-            onFinish={() => setRevealed(true)}
+            onFinish={(mode) => {
+              setAttendanceMode(mode);
+              setRevealed(true);
+            }}
           />
+        ) : attendanceMode === 'declined' ? (
+          <ThankYouScreen key="declined" />
         ) : (
           <motion.main
             key="invitation"
@@ -82,7 +88,6 @@ function InvitationApp() {
             className="watercolor-wash"
           >
             <SiteNav />
-            <TributeVideo />
 
             <Invitation />
 

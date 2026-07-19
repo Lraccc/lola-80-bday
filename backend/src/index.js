@@ -135,7 +135,10 @@ app.post('/rsvp', rsvpLimiter, async (req, res) => {
   res.status(existing ? 200 : 201).json({ rsvp: data, updated: Boolean(existing) });
 });
 
-const MAX_GREETING_BYTES = 40 * 1024 * 1024;
+const MAX_GREETING_PHOTO_BYTES = 15 * 1024 * 1024;
+// ~300MB comfortably covers a 5-minute phone video (1080p H.264 is typically
+// 8–10 Mbps, i.e. ~300–375MB for 5 min) without inviting multi-GB uploads.
+const MAX_GREETING_VIDEO_BYTES = 300 * 1024 * 1024;
 const GREETING_TYPES = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
@@ -160,7 +163,10 @@ const greetingLimiter = rateLimit({
 
 const uploadGreeting = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: MAX_GREETING_BYTES, files: 2, fields: 5 },
+  // Multer applies one fileSize ceiling across every field, so this is set to
+  // the larger (video) limit; the smaller photo limit is enforced below once
+  // we know which file is which.
+  limits: { fileSize: MAX_GREETING_VIDEO_BYTES, files: 2, fields: 5 },
   fileFilter: (_req, file, cb) => {
     if (GREETING_TYPES[file.mimetype]) return cb(null, true);
     cb(new Error('Please upload one picture and one video greeting.'));
@@ -178,18 +184,27 @@ app.post('/greetings', greetingLimiter, (req, res) => {
       const friendly =
         uploadError instanceof multer.MulterError &&
         uploadError.code === 'LIMIT_FILE_SIZE'
-          ? `Each greeting file must be under ${MAX_GREETING_BYTES / 1024 / 1024}MB.`
+          ? `That file is too large — the video greeting must be under ${MAX_GREETING_VIDEO_BYTES / 1024 / 1024}MB.`
           : uploadError.message;
       return res.status(400).json({ error: friendly });
     }
 
     const photo = req.files?.photo?.[0];
     const video = req.files?.video?.[0];
-    if (!photo) {
-      return res.status(400).json({ error: 'Please attach a picture greeting.' });
+    if (!photo && !video) {
+      return res
+        .status(400)
+        .json({ error: 'Please attach a picture or a video greeting.' });
     }
-    if (!video) {
-      return res.status(400).json({ error: 'Please attach a video greeting.' });
+    if (photo && photo.size > MAX_GREETING_PHOTO_BYTES) {
+      return res.status(400).json({
+        error: `Your picture greeting must be under ${MAX_GREETING_PHOTO_BYTES / 1024 / 1024}MB.`,
+      });
+    }
+    if (video && video.size > MAX_GREETING_VIDEO_BYTES) {
+      return res.status(400).json({
+        error: `Your video greeting must be under ${MAX_GREETING_VIDEO_BYTES / 1024 / 1024}MB (about 5 minutes).`,
+      });
     }
 
     const result = validateGreeting(req.body);
@@ -199,16 +214,19 @@ app.post('/greetings', greetingLimiter, (req, res) => {
         .json({ error: result.errors.join(' '), errors: result.errors });
     }
 
-    const photoExt = GREETING_TYPES[photo.mimetype];
-    const videoExt = GREETING_TYPES[video.mimetype];
-    const photoFilename = `${Date.now()}-${crypto.randomUUID()}-photo.${photoExt}`;
-    const videoFilename = `${Date.now()}-${crypto.randomUUID()}-video.${videoExt}`;
-
     let photoItemId;
     let videoItemId;
     try {
-      photoItemId = await uploadToOneDrive(photo.buffer, photoFilename, photo.mimetype);
-      videoItemId = await uploadToOneDrive(video.buffer, videoFilename, video.mimetype);
+      if (photo) {
+        const photoExt = GREETING_TYPES[photo.mimetype];
+        const photoFilename = `${Date.now()}-${crypto.randomUUID()}-photo.${photoExt}`;
+        photoItemId = await uploadToOneDrive(photo.buffer, photoFilename, photo.mimetype);
+      }
+      if (video) {
+        const videoExt = GREETING_TYPES[video.mimetype];
+        const videoFilename = `${Date.now()}-${crypto.randomUUID()}-video.${videoExt}`;
+        videoItemId = await uploadToOneDrive(video.buffer, videoFilename, video.mimetype);
+      }
     } catch (err) {
       console.error('[greetings:upload]', err.message);
       if (photoItemId) await deleteFromOneDrive(photoItemId);
@@ -223,16 +241,16 @@ app.post('/greetings', greetingLimiter, (req, res) => {
       .insert({
         guest_name: result.value.name,
         message: result.value.message,
-        photo_item_id: photoItemId,
-        video_item_id: videoItemId,
+        photo_item_id: photoItemId || null,
+        video_item_id: videoItemId || null,
       })
       .select('id, guest_name, message, created_at')
       .single();
 
     if (error) {
       console.error('[greetings:save]', error.message);
-      await deleteFromOneDrive(photoItemId);
-      await deleteFromOneDrive(videoItemId);
+      if (photoItemId) await deleteFromOneDrive(photoItemId);
+      if (videoItemId) await deleteFromOneDrive(videoItemId);
       return res.status(500).json({
         error: 'Something went wrong saving your greeting. Please try again.',
       });

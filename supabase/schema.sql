@@ -35,10 +35,12 @@ create table if not exists public.greetings (
   id               uuid primary key default gen_random_uuid(),
   guest_name       text not null check (char_length(trim(guest_name)) between 1 and 80),
   message          text not null check (char_length(trim(message)) between 1 and 500),
-  photo_item_id    text not null,
-  video_item_id    text not null,
+  -- A greeting needs a picture, a video, or both — never neither.
+  photo_item_id    text,
+  video_item_id    text,
   approved         boolean not null default true,
-  created_at       timestamptz not null default now()
+  created_at       timestamptz not null default now(),
+  constraint greetings_media_required check (photo_item_id is not null or video_item_id is not null)
 );
 
 create index if not exists greetings_approved_created_idx

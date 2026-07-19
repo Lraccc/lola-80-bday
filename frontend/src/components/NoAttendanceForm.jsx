@@ -8,6 +8,9 @@ import { validateMessage } from './RsvpForm';
 const WAKE_MESSAGE =
   'The greeting form is still waking up — please give it a few seconds and try again.';
 
+// Kept in sync with MAX_GREETING_VIDEO_BYTES in backend/src/index.js.
+const MAX_VIDEO_BYTES = 300 * 1024 * 1024;
+
 export default function NoAttendanceForm({ onClose, onSuccess }) {
   const [form, setForm] = useState({
     name: '',
@@ -40,6 +43,19 @@ export default function NoAttendanceForm({ onClose, onSuccess }) {
     });
   };
 
+  const pickVideo = (picked) => {
+    if (!picked) return;
+    if (picked.size > MAX_VIDEO_BYTES) {
+      setError(
+        `That video is too large — please keep it under ${MAX_VIDEO_BYTES / 1024 / 1024}MB (about 5 minutes).`
+      );
+      if (videoRef.current) videoRef.current.value = '';
+      return;
+    }
+    setError('');
+    setVideo(picked);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (status === 'sending') return;
@@ -54,23 +70,18 @@ export default function NoAttendanceForm({ onClose, onSuccess }) {
       setError(messageError);
       return;
     }
-    if (!photo) {
-      setError('Please attach a picture greeting.');
-      return;
-    }
-    if (!video) {
-      setError('Please attach a video greeting.');
+    if (!photo && !video) {
+      setError('Please attach a picture or a video greeting.');
       return;
     }
 
     setStatus('sending');
     try {
-      const compressed = await compressImage(photo);
       const formData = new FormData();
       formData.append('name', form.name);
       formData.append('message', form.message);
-      formData.append('photo', compressed);
-      formData.append('video', video);
+      if (photo) formData.append('photo', await compressImage(photo));
+      if (video) formData.append('video', video);
       formData.append('nickname', form.nickname);
       const res = await submitGreeting(formData);
 
@@ -103,7 +114,7 @@ export default function NoAttendanceForm({ onClose, onSuccess }) {
         Close
       </button>
 
-      <p className="font-script text-4xl text-rose-deep sm:text-5xl">
+      <p className="whitespace-pre-line font-script text-4xl text-rose-deep sm:text-5xl">
         {EVENT.greetings.heading}
       </p>
       <p className="mt-4 max-w-xl font-body text-sm leading-relaxed text-cocoa-light sm:text-base">
@@ -141,10 +152,14 @@ export default function NoAttendanceForm({ onClose, onSuccess }) {
           />
         </label>
 
+        <p className="font-body text-xs italic text-cocoa-light">
+          Attach a picture, a video, or both — whatever you'd like to share.
+        </p>
+
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-2xl bg-blush-light/50 p-4 ring-1 ring-rose/10">
             <p className="font-body text-xs font-bold uppercase tracking-[0.15em] text-cocoa">
-              Picture greeting *
+              Picture greeting
             </p>
             <button
               type="button"
@@ -168,7 +183,6 @@ export default function NoAttendanceForm({ onClose, onSuccess }) {
               ref={photoRef}
               type="file"
               accept="image/*"
-              required
               className="hidden"
               onChange={(e) => pickPhoto(e.target.files?.[0])}
             />
@@ -176,7 +190,7 @@ export default function NoAttendanceForm({ onClose, onSuccess }) {
 
           <div className="rounded-2xl bg-blush-light/50 p-4 ring-1 ring-rose/10">
             <p className="font-body text-xs font-bold uppercase tracking-[0.15em] text-cocoa">
-              Video greeting *
+              Video greeting
             </p>
             <button
               type="button"
@@ -198,13 +212,15 @@ export default function NoAttendanceForm({ onClose, onSuccess }) {
                 </span>
               )}
             </button>
+            <p className="mt-2 text-center font-body text-[0.65rem] text-cocoa-light">
+              Up to ~5 minutes ({MAX_VIDEO_BYTES / 1024 / 1024}MB max)
+            </p>
             <input
               ref={videoRef}
               type="file"
               accept="video/*"
-              required
               className="hidden"
-              onChange={(e) => setVideo(e.target.files?.[0] || null)}
+              onChange={(e) => pickVideo(e.target.files?.[0])}
             />
           </div>
         </div>
@@ -239,7 +255,7 @@ export default function NoAttendanceForm({ onClose, onSuccess }) {
           disabled={status === 'sending'}
           className="w-full rounded-full bg-rose px-8 py-3.5 font-body text-sm font-semibold uppercase tracking-[0.2em] text-white shadow-lg transition-all hover:bg-rose-deep hover:shadow-xl active:scale-[0.99] disabled:cursor-wait disabled:opacity-60"
         >
-          {status === 'sending' ? 'Sending…' : EVENT.greetings.buttonLabel}
+          {status === 'sending' ? 'Uploading… this can take a few minutes for longer videos' : EVENT.greetings.buttonLabel}
         </button>
       </form>
     </motion.div>

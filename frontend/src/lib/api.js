@@ -41,11 +41,13 @@ export const submitRsvp = (payload) =>
     timeoutMs: 15000,
   });
 
+// Large video greetings can take several minutes on a slow mobile upload,
+// so this gets a much longer timeout than other requests.
 export const submitGreeting = (formData) =>
   request('/greetings', {
     method: 'POST',
     body: formData,
-    timeoutMs: 45000,
+    timeoutMs: 10 * 60 * 1000,
   });
 
 export const getPhotos = () => request('/photos', { timeoutMs: 15000 });

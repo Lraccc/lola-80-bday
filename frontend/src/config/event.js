@@ -37,7 +37,7 @@ export const EVENT = {
   },
 
   greetings: {
-    heading: "Can't attend? Send a greeting",
+    heading: "Can't attend?\nSend a greeting",
     buttonLabel: 'Send a video greeting',
     intro:
       'Even if you are unable to attend the celebration, you can still help us greet and surprise our dearest Lola Alina on her 80th birthday with your heartfelt messages and well wishes.',
