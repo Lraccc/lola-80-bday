@@ -5,6 +5,7 @@
  * short-lived access tokens and rotates the refresh token in memory.
  */
 
+import { open } from 'node:fs/promises';
 import { supabase } from './supabase.js';
 
 const GRAPH = 'https://graph.microsoft.com/v1.0';
@@ -212,6 +213,86 @@ export async function uploadToOneDrive(buffer, filename, contentType) {
     throw new Error(`upload failed: ${data.error?.message || res.status}`);
   }
   return data.id;
+}
+
+// Must be a multiple of Graph's required 320 KiB alignment; 5 MiB (16×320KiB)
+// keeps each request small enough to retry cheaply on a flaky connection.
+const CHUNK_SIZE = 5 * 1024 * 1024;
+
+/**
+ * Uploads a large file (video greetings) via Microsoft Graph's resumable
+ * upload session instead of the simple PUT-content endpoint used by
+ * uploadToOneDrive(). The simple endpoint only supports files up to 250MB
+ * and is fragile for big transfers sent in one shot from this free-tier
+ * backend's limited memory/bandwidth — so this streams the file from disk
+ * in 5MB chunks instead, retrying an individual chunk rather than the whole
+ * upload if one fails.
+ */
+export async function uploadLargeFileToOneDrive(filePath, size, filename) {
+  const token = await getAccessToken();
+  await ensureFolder(token);
+
+  const path = `${encodeURIComponent(FOLDER)}/${encodeURIComponent(filename)}`;
+  const sessionRes = await fetch(
+    `${GRAPH}/me/drive/root:/${path}:/createUploadSession`,
+    {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ item: { '@microsoft.graph.conflictBehavior': 'rename' } }),
+    }
+  );
+  const session = await sessionRes.json();
+  if (!sessionRes.ok || !session.uploadUrl) {
+    throw new Error(
+      `could not start upload session: ${session.error?.message || sessionRes.status}`
+    );
+  }
+
+  const fh = await open(filePath, 'r');
+  try {
+    for (let start = 0; start < size; start += CHUNK_SIZE) {
+      const end = Math.min(start + CHUNK_SIZE, size) - 1;
+      const chunk = Buffer.alloc(end - start + 1);
+      await fh.read(chunk, 0, chunk.length, start);
+
+      const chunkRes = await putChunkWithRetry(session.uploadUrl, chunk, start, end, size);
+      if (chunkRes.status === 200 || chunkRes.status === 201) {
+        const data = await chunkRes.json();
+        return data.id;
+      }
+      if (chunkRes.status !== 202) {
+        const data = await chunkRes.json().catch(() => ({}));
+        throw new Error(`chunk upload failed: ${data.error?.message || chunkRes.status}`);
+      }
+    }
+    throw new Error('upload session ended without a completed file');
+  } finally {
+    await fh.close();
+  }
+}
+
+// Graph's own guidance for a failed/interrupted chunk is to just retry the
+// same byte range rather than restart the whole upload from byte zero.
+async function putChunkWithRetry(uploadUrl, chunk, start, end, total, attempts = 3) {
+  let lastErr;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const res = await fetch(uploadUrl, {
+        method: 'PUT',
+        headers: {
+          'Content-Length': String(chunk.length),
+          'Content-Range': `bytes ${start}-${end}/${total}`,
+        },
+        body: chunk,
+      });
+      if (res.status < 500) return res;
+      lastErr = new Error(`server error ${res.status}`);
+    } catch (err) {
+      lastErr = err;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000 * (i + 1)));
+  }
+  throw lastErr;
 }
 
 /** Short-lived (≈1h) direct download URL for an item — used for redirects. */

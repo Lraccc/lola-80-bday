@@ -1,4 +1,6 @@
 import 'dotenv/config';
+import os from 'node:os';
+import { readFile, unlink } from 'node:fs/promises';
 import express from 'express';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
@@ -13,6 +15,7 @@ import {
   msAppConfigured,
   onedriveConfigured,
   setRefreshToken,
+  uploadLargeFileToOneDrive,
   uploadToOneDrive,
 } from './onedrive.js';
 import { validatePhotoMeta, validateRsvp } from './validate.js';
@@ -138,6 +141,9 @@ app.post('/rsvp', rsvpLimiter, async (req, res) => {
 const MAX_GREETING_PHOTO_BYTES = 15 * 1024 * 1024;
 // ~300MB comfortably covers a 5-minute phone video (1080p H.264 is typically
 // 8–10 Mbps, i.e. ~300–375MB for 5 min) without inviting multi-GB uploads.
+// Safe to set above Microsoft Graph's 250MB simple-upload ceiling because
+// videos go through the resumable/chunked upload session instead (see
+// uploadLargeFileToOneDrive), which supports files far larger than this.
 const MAX_GREETING_VIDEO_BYTES = 300 * 1024 * 1024;
 const GREETING_TYPES = {
   'image/jpeg': 'jpg',
@@ -162,7 +168,17 @@ const greetingLimiter = rateLimit({
 });
 
 const uploadGreeting = multer({
-  storage: multer.memoryStorage(),
+  // Disk-backed (not memoryStorage): a video greeting can be hundreds of MB,
+  // and buffering that whole thing in RAM risks exhausting this free-tier
+  // service's memory. The video is streamed from its temp file straight to
+  // Microsoft Graph's resumable upload session instead (see
+  // uploadLargeFileToOneDrive); temp files are unlinked once the request
+  // finishes either way.
+  storage: multer.diskStorage({
+    destination: os.tmpdir(),
+    filename: (_req, file, cb) =>
+      cb(null, `${Date.now()}-${crypto.randomUUID()}-${file.fieldname}`),
+  }),
   // Multer applies one fileSize ceiling across every field, so this is set to
   // the larger (video) limit; the smaller photo limit is enforced below once
   // we know which file is which.
@@ -180,83 +196,95 @@ app.post('/greetings', greetingLimiter, (req, res) => {
   if (!requireDb(res)) return;
 
   uploadGreeting(req, res, async (uploadError) => {
-    if (uploadError) {
-      const friendly =
-        uploadError instanceof multer.MulterError &&
-        uploadError.code === 'LIMIT_FILE_SIZE'
-          ? `That file is too large — the video greeting must be under ${MAX_GREETING_VIDEO_BYTES / 1024 / 1024}MB.`
-          : uploadError.message;
-      return res.status(400).json({ error: friendly });
-    }
-
     const photo = req.files?.photo?.[0];
     const video = req.files?.video?.[0];
-    if (!photo && !video) {
-      return res
-        .status(400)
-        .json({ error: 'Please attach a picture or a video greeting.' });
-    }
-    if (photo && photo.size > MAX_GREETING_PHOTO_BYTES) {
-      return res.status(400).json({
-        error: `Your picture greeting must be under ${MAX_GREETING_PHOTO_BYTES / 1024 / 1024}MB.`,
-      });
-    }
-    if (video && video.size > MAX_GREETING_VIDEO_BYTES) {
-      return res.status(400).json({
-        error: `Your video greeting must be under ${MAX_GREETING_VIDEO_BYTES / 1024 / 1024}MB (about 5 minutes).`,
-      });
-    }
 
-    const result = validateGreeting(req.body);
-    if (!result.ok) {
-      return res
-        .status(400)
-        .json({ error: result.errors.join(' '), errors: result.errors });
-    }
-
-    let photoItemId;
-    let videoItemId;
     try {
-      if (photo) {
-        const photoExt = GREETING_TYPES[photo.mimetype];
-        const photoFilename = `${Date.now()}-${crypto.randomUUID()}-photo.${photoExt}`;
-        photoItemId = await uploadToOneDrive(photo.buffer, photoFilename, photo.mimetype);
+      if (uploadError) {
+        const friendly =
+          uploadError instanceof multer.MulterError &&
+          uploadError.code === 'LIMIT_FILE_SIZE'
+            ? `That file is too large — the video greeting must be under ${MAX_GREETING_VIDEO_BYTES / 1024 / 1024}MB.`
+            : uploadError.message;
+        return res.status(400).json({ error: friendly });
       }
-      if (video) {
-        const videoExt = GREETING_TYPES[video.mimetype];
-        const videoFilename = `${Date.now()}-${crypto.randomUUID()}-video.${videoExt}`;
-        videoItemId = await uploadToOneDrive(video.buffer, videoFilename, video.mimetype);
+
+      if (!photo && !video) {
+        return res
+          .status(400)
+          .json({ error: 'Please attach a picture or a video greeting.' });
       }
-    } catch (err) {
-      console.error('[greetings:upload]', err.message);
-      if (photoItemId) await deleteFromOneDrive(photoItemId);
-      if (videoItemId) await deleteFromOneDrive(videoItemId);
-      return res.status(502).json({
-        error: 'Something went wrong uploading your greeting. Please try again.',
-      });
+      if (photo && photo.size > MAX_GREETING_PHOTO_BYTES) {
+        return res.status(400).json({
+          error: `Your picture greeting must be under ${MAX_GREETING_PHOTO_BYTES / 1024 / 1024}MB.`,
+        });
+      }
+      if (video && video.size > MAX_GREETING_VIDEO_BYTES) {
+        return res.status(400).json({
+          error: `Your video greeting must be under ${MAX_GREETING_VIDEO_BYTES / 1024 / 1024}MB (about 5 minutes).`,
+        });
+      }
+
+      const result = validateGreeting(req.body);
+      if (!result.ok) {
+        return res
+          .status(400)
+          .json({ error: result.errors.join(' '), errors: result.errors });
+      }
+
+      let photoItemId;
+      let videoItemId;
+      try {
+        if (photo) {
+          const photoExt = GREETING_TYPES[photo.mimetype];
+          const photoFilename = `${Date.now()}-${crypto.randomUUID()}-photo.${photoExt}`;
+          const photoBuffer = await readFile(photo.path);
+          photoItemId = await uploadToOneDrive(photoBuffer, photoFilename, photo.mimetype);
+        }
+        if (video) {
+          const videoExt = GREETING_TYPES[video.mimetype];
+          const videoFilename = `${Date.now()}-${crypto.randomUUID()}-video.${videoExt}`;
+          // Streamed from disk via a resumable upload session — see
+          // uploadLargeFileToOneDrive for why (Graph's simple PUT tops out
+          // at 250MB and is unreliable for big one-shot transfers).
+          videoItemId = await uploadLargeFileToOneDrive(video.path, video.size, videoFilename);
+        }
+      } catch (err) {
+        console.error('[greetings:upload]', err.message);
+        if (photoItemId) await deleteFromOneDrive(photoItemId);
+        if (videoItemId) await deleteFromOneDrive(videoItemId);
+        return res.status(502).json({
+          error: 'Something went wrong uploading your greeting. Please try again.',
+        });
+      }
+
+      const { data, error } = await supabase
+        .from('greetings')
+        .insert({
+          guest_name: result.value.name,
+          message: result.value.message,
+          photo_item_id: photoItemId || null,
+          video_item_id: videoItemId || null,
+        })
+        .select('id, guest_name, message, created_at')
+        .single();
+
+      if (error) {
+        console.error('[greetings:save]', error.message);
+        if (photoItemId) await deleteFromOneDrive(photoItemId);
+        if (videoItemId) await deleteFromOneDrive(videoItemId);
+        return res.status(500).json({
+          error: 'Something went wrong saving your greeting. Please try again.',
+        });
+      }
+
+      res.status(201).json({ greeting: data });
+    } finally {
+      // Disk-backed multer storage means these are real temp files on the
+      // service's ephemeral filesystem — always clean them up, win or lose.
+      if (photo) await unlink(photo.path).catch(() => {});
+      if (video) await unlink(video.path).catch(() => {});
     }
-
-    const { data, error } = await supabase
-      .from('greetings')
-      .insert({
-        guest_name: result.value.name,
-        message: result.value.message,
-        photo_item_id: photoItemId || null,
-        video_item_id: videoItemId || null,
-      })
-      .select('id, guest_name, message, created_at')
-      .single();
-
-    if (error) {
-      console.error('[greetings:save]', error.message);
-      if (photoItemId) await deleteFromOneDrive(photoItemId);
-      if (videoItemId) await deleteFromOneDrive(videoItemId);
-      return res.status(500).json({
-        error: 'Something went wrong saving your greeting. Please try again.',
-      });
-    }
-
-    res.status(201).json({ greeting: data });
   });
 });
 
