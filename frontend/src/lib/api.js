@@ -50,6 +50,8 @@ export const submitGreeting = (formData) =>
     timeoutMs: 10 * 60 * 1000,
   });
 
+export const getGreetings = () => request('/greetings', { timeoutMs: 15000 });
+
 export const getPhotos = () => request('/photos', { timeoutMs: 15000 });
 
 // formData: { photo: File, name: string, caption?: string }

@@ -1,13 +1,19 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { EVENT } from '../config/event';
 import { Butterfly, Flourish } from './decor';
+import NoAttendanceForm from './NoAttendanceForm';
 import MemoryWall from './MemoryWall';
 import GuestWall from './GuestWall';
+import GreetingWall from './GreetingWall';
 
-/* Shown instead of the full invitation when a guest sends a greeting via
-   the "can't attend" form — no RSVP section, just the memories and who's
-   celebrating, since there's nothing left for them to confirm. */
-export default function ThankYouScreen() {
+/* Shown instead of the full invitation when a guest can't make it in person.
+   The greeting form lives on the same page as the memories and who's
+   celebrating (both attending and sending love from afar), so filling it out
+   feels like joining the wall rather than a detour before reaching it. */
+export default function CantAttendScreen() {
+  const [greetingRefresh, setGreetingRefresh] = useState(0);
+
   return (
     <motion.main
       initial={{ opacity: 0 }}
@@ -18,24 +24,32 @@ export default function ThankYouScreen() {
       <section className="mx-auto max-w-2xl px-4 pb-8 pt-16 text-center sm:pt-24">
         <Butterfly className="mx-auto w-16 opacity-90 sm:w-20" primary="#E27FA9" secondary="#F6D7E0" />
         <h1 className="mt-5 font-script text-5xl text-rose-deep sm:text-6xl">
-          Thank you for your greeting!
+          We'll miss you there
         </h1>
         <Flourish className="mx-auto mt-3 w-40" />
         <p className="mx-auto mt-5 max-w-xl font-body text-sm leading-relaxed text-cocoa-light sm:text-base">
-          We're so sorry you can't join us, but your message will mean the world to{' '}
-          {EVENT.celebrant.name}. While you're here, take a look at the memories shared
-          so far and everyone who's celebrating with us.
+          We're so sorry you can't join us in person, but you can still send{' '}
+          {EVENT.celebrant.name} a heartfelt greeting below — and see everyone else who's
+          celebrating with us.
         </p>
       </section>
 
-      <section className="mx-auto grid max-w-5xl gap-8 px-4 pb-16 pt-4">
-        {EVENT.memoryWall.enabled && (
-          <div id="memories" className="scroll-mt-24">
-            <MemoryWall />
+      <section className="mx-auto grid max-w-6xl items-start gap-8 px-4 pb-16 pt-4 lg:grid-cols-2">
+        <div className="grid gap-8">
+          <div id="greeting-form" className="scroll-mt-24">
+            <NoAttendanceForm onSuccess={() => setGreetingRefresh((n) => n + 1)} />
           </div>
-        )}
+          {EVENT.memoryWall.enabled && (
+            <div id="memories" className="scroll-mt-24">
+              <MemoryWall />
+            </div>
+          )}
+        </div>
         <div id="guests" className="scroll-mt-24">
           <GuestWall refreshKey={0} />
+          <div className="mt-8">
+            <GreetingWall refreshKey={greetingRefresh} />
+          </div>
         </div>
       </section>
 

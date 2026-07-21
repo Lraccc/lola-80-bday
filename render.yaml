@@ -35,3 +35,20 @@ services:
       - type: rewrite
         source: /*
         destination: /index.html
+
+  # ── Greeting frontend: a single large-print "can't attend" form, no intro
+  #    animation or navigation — for guests who may not find the main site
+  #    easy to use. Share its URL directly with them. ─────────────────────────
+  - type: web
+    name: lola-80-bday-greeting
+    runtime: static
+    rootDir: frontend-simple
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false # same backend as the main frontend, e.g. https://lola-80-bday-api.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

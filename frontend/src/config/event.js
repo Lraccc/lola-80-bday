@@ -70,6 +70,12 @@ export const EVENT = {
     showMessages: true, // set false to hide guests' messages from the wall
   },
 
+  greetingWall: {
+    heading: 'Sending their love from afar',
+    subheading:
+      "They couldn't make it in person, but their hearts — and greetings — are with us.",
+  },
+
   memoryWall: {
     enabled: true,
     heading: 'Memories with Alyn',

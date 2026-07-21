@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { INTRO } from '../config/event';
 import { Butterfly, FallingPetals, Flower, Sparkles } from './decor';
-import NoAttendanceForm from './NoAttendanceForm';
 
 const SCENES = ['hush', 'bloom', 'flutter', 'glow', 'seal'];
 const SEEN_KEY = 'lola80.seenIntro';
@@ -19,7 +18,6 @@ export default function IntroSequence({ backendStatus, onFinish }) {
   const [waitedOut, setWaitedOut] = useState(false);
   const [waitingIndex, setWaitingIndex] = useState(0);
   const [showSkip, setShowSkip] = useState(false);
-  const [showGreetingForm, setShowGreetingForm] = useState(false);
 
   const scene = SCENES[sceneIndex];
   const isSeal = scene === 'seal';
@@ -99,27 +97,8 @@ export default function IntroSequence({ backendStatus, onFinish }) {
             canOpen={canOpen}
             waitingCaption={INTRO.copy.waiting[waitingIndex]}
             onOpen={() => finish('attending')}
-            onOpenGreeting={() => setShowGreetingForm(true)}
+            onOpenGreeting={() => finish('declined')}
           />
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {showGreetingForm && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="absolute inset-0 z-20 flex items-center justify-center bg-black/45 px-4 py-6 backdrop-blur-sm"
-          >
-            <NoAttendanceForm
-              onClose={() => setShowGreetingForm(false)}
-              onSuccess={() => {
-                setShowGreetingForm(false);
-                finish('declined');
-              }}
-            />
-          </motion.div>
         )}
       </AnimatePresence>
 

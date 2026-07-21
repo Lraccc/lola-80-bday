@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { EVENT } from '../config/event';
 import { ApiError, submitGreeting } from '../lib/api';
 import { compressImage } from '../lib/image';
+import { FallingPetals } from './decor';
 import { validateMessage } from './RsvpForm';
 
 const WAKE_MESSAGE =
@@ -11,7 +12,7 @@ const WAKE_MESSAGE =
 // Kept in sync with MAX_GREETING_VIDEO_BYTES in backend/src/index.js.
 const MAX_VIDEO_BYTES = 300 * 1024 * 1024;
 
-export default function NoAttendanceForm({ onClose, onSuccess }) {
+export default function NoAttendanceForm({ onSuccess }) {
   const [form, setForm] = useState({
     name: '',
     message: '',
@@ -98,22 +99,31 @@ export default function NoAttendanceForm({ onClose, onSuccess }) {
     }
   };
 
+  if (status === 'done') {
+    return (
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.7 }}
+        className="relative overflow-hidden rounded-3xl bg-cream px-6 py-14 text-center shadow-xl ring-1 ring-rose/10"
+      >
+        <FallingPetals count={10} />
+        <p className="relative font-script text-5xl text-rose">Thank you!</p>
+        <p className="relative mx-auto mt-4 max-w-sm font-display text-lg italic text-cocoa-light">
+          Your greeting has been sent — it will mean the world to {EVENT.celebrant.name}.
+        </p>
+      </motion.div>
+    );
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 14, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 8 }}
       transition={{ duration: 0.35 }}
-      className="relative max-h-[92vh] w-full max-w-2xl overflow-auto rounded-[2rem] bg-cream px-5 py-6 shadow-2xl ring-1 ring-rose/10 sm:px-8 sm:py-8"
+      className="relative w-full max-w-2xl rounded-[2rem] bg-cream px-5 py-6 shadow-2xl ring-1 ring-rose/10 sm:px-8 sm:py-8"
     >
-      <button
-        type="button"
-        onClick={onClose}
-        className="absolute right-4 top-4 rounded-full border border-rose/20 bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-cocoa-light transition-colors hover:border-rose/40 hover:text-rose-deep"
-      >
-        Close
-      </button>
-
       <p className="whitespace-pre-line font-script text-4xl text-rose-deep sm:text-5xl">
         {EVENT.greetings.heading}
       </p>

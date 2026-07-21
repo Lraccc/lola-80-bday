@@ -6,10 +6,11 @@ import IntroSequence from './components/IntroSequence';
 import Invitation from './components/Invitation';
 import RsvpForm from './components/RsvpForm';
 import GuestWall from './components/GuestWall';
+import GreetingWall from './components/GreetingWall';
 import MemoryWall from './components/MemoryWall';
 import SiteNav from './components/SiteNav';
 import Slideshow from './components/Slideshow';
-import ThankYouScreen from './components/ThankYouScreen';
+import CantAttendScreen from './components/CantAttendScreen';
 
 // Event-day projector mode: open the site with ?slideshow in the URL.
 const IS_SLIDESHOW = new URLSearchParams(window.location.search).has('slideshow');
@@ -78,7 +79,7 @@ function InvitationApp() {
             }}
           />
         ) : attendanceMode === 'declined' ? (
-          <ThankYouScreen key="declined" />
+          <CantAttendScreen key="declined" />
         ) : (
           <motion.main
             key="invitation"
@@ -104,6 +105,9 @@ function InvitationApp() {
               </div>
               <div id="guests" className="scroll-mt-24">
                 <GuestWall refreshKey={guestRefresh} />
+                <div className="mt-8">
+                  <GreetingWall refreshKey={0} />
+                </div>
               </div>
             </section>
 

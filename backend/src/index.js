@@ -260,6 +260,74 @@ app.post('/greetings', greetingLimiter, (req, res) => {
   });
 });
 
+// ── GET /greetings ───────────────────────────────────────────────────────────
+// The public "can't attend" wall — greetings' text is safe to expose directly,
+// but their photo/video live in OneDrive, so those are served as redirects
+// (see /greetings/:id/photo and /greetings/:id/video) rather than raw URLs.
+const toGreeting = (req, row) => ({
+  id: row.id,
+  name: row.guest_name,
+  message: row.message,
+  photoUrl: row.photo_item_id ? `${apiBase(req)}/greetings/${row.id}/photo` : null,
+  videoUrl: row.video_item_id ? `${apiBase(req)}/greetings/${row.id}/video` : null,
+  created_at: row.created_at,
+});
+
+app.get('/greetings', async (req, res) => {
+  if (!requireDb(res)) return;
+
+  const { data, error } = await supabase
+    .from('greetings')
+    .select('id, guest_name, message, photo_item_id, video_item_id, created_at')
+    .eq('approved', true)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('[greetings:list]', error.message);
+    return res
+      .status(500)
+      .json({ error: 'Could not load the greetings. Please try again.' });
+  }
+
+  res.json({ greetings: data.map((row) => toGreeting(req, row)) });
+});
+
+// Redirects to a short-lived OneDrive download URL, same pattern as the photo
+// wall's image route.
+async function sendGreetingMedia(req, res, column) {
+  if (!requireDb(res)) return;
+
+  const { data, error } = await supabase
+    .from('greetings')
+    .select(column)
+    .eq('id', req.params.id)
+    .eq('approved', true)
+    .maybeSingle();
+
+  if (error) {
+    console.error('[greetings:media]', error.message);
+    return res.status(500).json({ error: 'Could not load this greeting.' });
+  }
+  const itemId = data?.[column];
+  if (!itemId) return res.status(404).json({ error: 'Not found.' });
+
+  try {
+    const url = await getDownloadUrl(itemId);
+    res.set('Cache-Control', 'private, max-age=1800');
+    res.redirect(302, url);
+  } catch (err) {
+    console.error('[greetings:media]', err.message);
+    res.status(502).json({ error: 'Could not load this greeting. Please try again.' });
+  }
+}
+
+app.get('/greetings/:id/photo', (req, res) =>
+  sendGreetingMedia(req, res, 'photo_item_id')
+);
+app.get('/greetings/:id/video', (req, res) =>
+  sendGreetingMedia(req, res, 'video_item_id')
+);
+
 // ── Photo wall (files live in the host's OneDrive) ──────────────────────────
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 const PHOTO_TYPES = {

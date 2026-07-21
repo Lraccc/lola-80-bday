@@ -25,9 +25,13 @@ like an error.
 │       ├── components/          intro scenes, card, RSVP form, guest wall
 │       ├── hooks/useBackendWarmup.js
 │       └── lib/api.js
-├── backend/           Express API (health, guests, rsvp)
+├── frontend-simple/   Large-print, single-page "can't attend" greeting form —
+│   └── src/           no intro animation or navigation. For guests who may
+│       ├── config.js  ✏️ its copy      not find the main site easy to use;
+│       └── App.jsx                     shares the same backend.
+├── backend/           Express API (health, guests, rsvp, greetings, photos)
 ├── supabase/schema.sql
-└── render.yaml        Render Blueprint for both services
+└── render.yaml        Render Blueprint for all three services
 ```
 
 ---
@@ -42,15 +46,19 @@ npm install            # root helper (concurrently)
 npm run install:all    # installs backend + frontend deps
 
 # environment files
-cp backend/.env.example backend/.env      # then fill in Supabase keys (step 2)
-cp frontend/.env.example frontend/.env    # defaults work for local dev
+cp backend/.env.example backend/.env               # then fill in Supabase keys (step 2)
+cp frontend/.env.example frontend/.env              # defaults work for local dev
+cp frontend-simple/.env.example frontend-simple/.env # defaults work for local dev
 
-# run both (API on :3001, site on :5173)
+# run the main site + API (API on :3001, site on :5173)
 npm run dev
+
+# or run the greeting form + API instead (site on :5174)
+npm run dev:greeting
 ```
 
-You can also run each side separately: `npm run dev` inside `backend/` or
-`frontend/`.
+You can also run each side separately: `npm run dev` inside `backend/`,
+`frontend/`, or `frontend-simple/`.
 
 > Without Supabase keys the API still boots and `/health` works — `/rsvp` and
 > `/guests` just return a friendly 503 until keys are configured.
@@ -82,14 +90,16 @@ To hide an entry from the guest wall (spam, cancellations), set its
   [`frontend/index.html`](frontend/index.html) + `fontFamily` in the Tailwind config
 - **Intro length**: `INTRO.durationsMs` in `event.js` (currently ~30s total,
   matched to Render's wake-up time)
+- **Greeting frontend's copy** (heading, intro text, default message, family
+  contact): [`frontend-simple/src/config.js`](frontend-simple/src/config.js)
 
 ## 4. Deploying to Render
 
 ### Option A — Blueprint (one shot)
 
 Push this repo to GitHub, then in Render: **New → Blueprint** → select the
-repo. [`render.yaml`](render.yaml) defines both services; you'll be prompted
-for the environment variables below.
+repo. [`render.yaml`](render.yaml) defines all three services; you'll be
+prompted for the environment variables below.
 
 ### Option B — manual
 
@@ -108,7 +118,7 @@ Environment variables:
 |---|---|
 | `SUPABASE_URL` | your Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | your service_role key |
-| `FRONTEND_ORIGIN` | your static site URL, e.g. `https://lola-80-bday.onrender.com` |
+| `FRONTEND_ORIGIN` | comma-separated static site URLs, e.g. `https://lola-80-bday.onrender.com,https://lola-80-bday-greeting.onrender.com` |
 
 **Frontend — New → Static Site**
 
@@ -124,13 +134,23 @@ Environment variables:
 |---|---|
 | `VITE_API_URL` | the backend URL, e.g. `https://lola-80-bday-api.onrender.com` |
 
-Add a rewrite rule (Static Site → Redirects/Rewrites): `/*` → `/index.html`
-(type: Rewrite).
+**Greeting frontend — New → Static Site** (same steps, different root)
 
-> Deploy the backend first, copy its URL into the frontend's `VITE_API_URL`,
-> then deploy the frontend — and set the frontend's final URL back into the
-> backend's `FRONTEND_ORIGIN`. (`VITE_*` vars are baked in at build time, so
-> changing one requires a redeploy of the static site.)
+| Setting | Value |
+|---|---|
+| Root Directory | `frontend-simple` |
+| Build Command | `npm ci && npm run build` |
+| Publish Directory | `dist` |
+| `VITE_API_URL` | same backend URL as above |
+
+For both static sites, add a rewrite rule (Static Site →
+Redirects/Rewrites): `/*` → `/index.html` (type: Rewrite).
+
+> Deploy the backend first, copy its URL into each frontend's `VITE_API_URL`,
+> then deploy the frontends — and set both of their final URLs (comma-
+> separated) back into the backend's `FRONTEND_ORIGIN`. (`VITE_*` vars are
+> baked in at build time, so changing one requires a redeploy of that static
+> site.)
 
 ## 5. API reference
 
