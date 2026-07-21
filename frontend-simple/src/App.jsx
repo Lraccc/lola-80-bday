@@ -26,12 +26,27 @@ export default function App() {
   const [error, setError] = useState('');
   const photoRef = useRef(null);
   const videoRef = useRef(null);
+  const audioRef = useRef(null);
 
   useEffect(() => {
     return () => {
       if (photoPreview) URL.revokeObjectURL(photoPreview);
     };
   }, [photoPreview]);
+
+  useEffect(() => {
+    // Browsers block audio autoplay until the visitor interacts with the
+    // page, so start the music on the first tap/click/keypress anywhere.
+    const unlock = () => {
+      audioRef.current?.play().catch(() => {});
+    };
+    window.addEventListener('pointerdown', unlock, { once: true });
+    window.addEventListener('keydown', unlock, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, []);
 
   const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
 
@@ -110,6 +125,7 @@ export default function App() {
 
   return (
     <div className="watercolor-wash min-h-dvh px-4 py-8 sm:py-14">
+      <audio ref={audioRef} src="/jahmusic-bellbirds-168140.mp3" loop preload="auto" />
       <div className="mx-auto max-w-xl">
         {status === 'done' ? (
           <DoneCard onReset={resetForm} />
@@ -119,6 +135,14 @@ export default function App() {
               <span className="text-4xl" aria-hidden="true">
                 🌸
               </span>
+              <video
+                className="relative z-10 mx-auto mt-4 max-h-[45vh] w-64 max-w-full rounded-2xl shadow-2xl sm:w-80"
+                src="/lola.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
+              />
               <h1 className="mt-3 whitespace-pre-line font-script text-4xl leading-tight text-rose-deep sm:text-5xl">
                 {CONFIG.heading}
               </h1>
