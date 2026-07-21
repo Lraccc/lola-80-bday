@@ -61,7 +61,7 @@ export default function MemoryWall() {
           </h3>
         </span>
         <span className="shrink-0 rounded-full border border-rose/40 bg-rose/5 px-4 py-2 font-body text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-rose transition-colors group-hover:bg-rose group-hover:text-white sm:text-xs">
-          {open ? 'Tap to close' : 'Please open this 👉'}
+          {open ? 'Tap to close' : 'Please open to view'}
         </span>
       </button>
 
