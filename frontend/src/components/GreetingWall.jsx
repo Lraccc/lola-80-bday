@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { EVENT } from '../config/event';
 import { getGreetings } from '../lib/api';
 import { Butterfly, Flourish } from './decor';
+import { useBgMusic } from '../contexts/BgMusicContext';
 
 const AVATAR_COLORS = ['#B4718A', '#87A878', '#C9A24B', '#8E5265', '#E27FA9', '#7A695E'];
 
@@ -30,6 +31,7 @@ function colorOf(name) {
 export default function GreetingWall({ refreshKey }) {
   const [state, setState] = useState({ status: 'loading', greetings: [] });
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
+  const bgMusic = useBgMusic();
 
   useEffect(() => {
     let cancelled = false;
@@ -137,6 +139,9 @@ export default function GreetingWall({ refreshKey }) {
                       controls
                       preload="metadata"
                       className="w-full rounded-xl ring-1 ring-rose/10"
+                      onPlay={() => bgMusic?.duck()}
+                      onPause={() => bgMusic?.release()}
+                      onEnded={() => bgMusic?.release()}
                     />
                   )}
                 </div>

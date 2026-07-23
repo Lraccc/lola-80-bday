@@ -11,6 +11,7 @@ import MemoryWall from './components/MemoryWall';
 import SiteNav from './components/SiteNav';
 import Slideshow from './components/Slideshow';
 import CantAttendScreen from './components/CantAttendScreen';
+import { BgMusicProvider } from './contexts/BgMusicContext';
 
 // Event-day projector mode: open the site with ?slideshow in the URL.
 const IS_SLIDESHOW = new URLSearchParams(window.location.search).has('slideshow');
@@ -59,6 +60,7 @@ function InvitationApp() {
         volume={0.4}
         preload="auto"
       />
+      <BgMusicProvider audioRef={audioRef}>
       <AnimatePresence mode="wait">
         {!hasStarted ? (
           <motion.div
@@ -133,6 +135,7 @@ function InvitationApp() {
           </motion.main>
         )}
       </AnimatePresence>
+      </BgMusicProvider>
     </div>
   );
 }
