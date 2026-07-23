@@ -6,12 +6,13 @@ import NoAttendanceForm from './NoAttendanceForm';
 import MemoryWall from './MemoryWall';
 import GuestWall from './GuestWall';
 import GreetingWall from './GreetingWall';
+import BackButton from './BackButton';
 
 /* Shown instead of the full invitation when a guest can't make it in person.
    The greeting form lives on the same page as the memories and who's
    celebrating (both attending and sending love from afar), so filling it out
    feels like joining the wall rather than a detour before reaching it. */
-export default function CantAttendScreen() {
+export default function CantAttendScreen({ onBack }) {
   const [greetingRefresh, setGreetingRefresh] = useState(0);
 
   return (
@@ -21,6 +22,8 @@ export default function CantAttendScreen() {
       transition={{ duration: 1.2 }}
       className="watercolor-wash min-h-dvh"
     >
+      {onBack && <BackButton onClick={onBack} />}
+
       <section className="mx-auto max-w-2xl px-4 pb-8 pt-16 text-center sm:pt-24">
         <Butterfly className="mx-auto w-16 opacity-90 sm:w-20" primary="#E27FA9" secondary="#F6D7E0" />
         <h1 className="mt-5 font-script text-5xl text-rose-deep sm:text-6xl">

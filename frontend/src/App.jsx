@@ -28,6 +28,9 @@ function InvitationApp() {
   const [revealed, setRevealed] = useState(false);
   const [attendanceMode, setAttendanceMode] = useState('attending');
   const [guestRefresh, setGuestRefresh] = useState(0);
+  // Once true, returning to the intro (via the back button) jumps straight
+  // to the choice screen instead of replaying the whole build-up.
+  const [returningToChoice, setReturningToChoice] = useState(false);
   const audioRef = useRef(null);
 
   const handleStart = () => {
@@ -38,6 +41,13 @@ function InvitationApp() {
       });
     }
     setHasStarted(true);
+  };
+
+  // Lets a guest who misclicked "Open the invitation" / "Can't attend"
+  // return to that choice screen.
+  const handleBack = () => {
+    setReturningToChoice(true);
+    setRevealed(false);
   };
 
   return (
@@ -73,13 +83,14 @@ function InvitationApp() {
           <IntroSequence
             key="intro"
             backendStatus={backendStatus}
+            startAtSeal={returningToChoice}
             onFinish={(mode) => {
               setAttendanceMode(mode);
               setRevealed(true);
             }}
           />
         ) : attendanceMode === 'declined' ? (
-          <CantAttendScreen key="declined" />
+          <CantAttendScreen key="declined" onBack={handleBack} />
         ) : (
           <motion.main
             key="invitation"
@@ -88,7 +99,7 @@ function InvitationApp() {
             transition={{ duration: 1.2 }}
             className="watercolor-wash"
           >
-            <SiteNav />
+            <SiteNav onBack={handleBack} />
 
             <Invitation />
 

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { INTRO } from '../config/event';
 import { Butterfly, FallingPetals, Flower, Sparkles } from './decor';
+import ConfirmModal from './ConfirmModal';
 
 const SCENES = ['hush', 'bloom', 'flutter', 'glow', 'seal'];
 const SEEN_KEY = 'lola80.seenIntro';
@@ -12,10 +13,14 @@ const SEEN_KEY = 'lola80.seenIntro';
  * the final scene keeps looping gently until the backend answers (or we've
  * waited long enough), so a cold start never looks like a broken page.
  */
-export default function IntroSequence({ backendStatus, onFinish }) {
-  const [sceneIndex, setSceneIndex] = useState(0);
-  const [sealDwelled, setSealDwelled] = useState(false);
-  const [waitedOut, setWaitedOut] = useState(false);
+export default function IntroSequence({ backendStatus, onFinish, startAtSeal = false }) {
+  // Returning from "Back" skips straight to the choice screen instead of
+  // replaying the ~2 minute build-up the guest already watched.
+  const [sceneIndex, setSceneIndex] = useState(() =>
+    startAtSeal ? SCENES.length - 1 : 0
+  );
+  const [sealDwelled, setSealDwelled] = useState(() => startAtSeal);
+  const [waitedOut, setWaitedOut] = useState(() => startAtSeal);
   const [waitingIndex, setWaitingIndex] = useState(0);
   const [showSkip, setShowSkip] = useState(false);
 
@@ -268,6 +273,9 @@ function GlowScene() {
 }
 
 function SealScene({ canOpen, waitingCaption, onOpen, onOpenGreeting }) {
+  // 'open' | 'decline' | null — which confirmation modal is showing, if any.
+  const [pendingChoice, setPendingChoice] = useState(null);
+
   return (
     <Scene className="bg-gradient-to-b from-blush-light via-blush to-blush-deep">
       <FallingPetals count={8} />
@@ -299,13 +307,13 @@ function SealScene({ canOpen, waitingCaption, onOpen, onOpenGreeting }) {
                 {INTRO.copy.seal[0]}
               </p>
               <button
-                onClick={onOpen}
+                onClick={() => setPendingChoice('open')}
                 className="mt-5 rounded-full bg-rose px-8 py-3 font-body text-sm font-semibold uppercase tracking-[0.2em] text-white shadow-lg transition-all hover:bg-rose-deep hover:shadow-xl active:scale-95"
               >
                 {INTRO.copy.openButton}
               </button>
               <button
-                onClick={onOpenGreeting}
+                onClick={() => setPendingChoice('decline')}
                 className="mt-3 rounded-full border border-rose/30 bg-white/65 px-6 py-2.5 font-body text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-rose-deep transition-colors hover:border-rose/50 hover:bg-white"
               >
                 {INTRO.copy.cantAttendButton}
@@ -325,6 +333,31 @@ function SealScene({ canOpen, waitingCaption, onOpen, onOpenGreeting }) {
           )}
         </AnimatePresence>
       </div>
+
+      <ConfirmModal
+        open={pendingChoice === 'open'}
+        title="Open your invitation?"
+        message="You're about to step inside and confirm you're joining us."
+        confirmLabel="Yes, open it"
+        cancelLabel="Not yet"
+        onConfirm={() => {
+          setPendingChoice(null);
+          onOpen();
+        }}
+        onCancel={() => setPendingChoice(null)}
+      />
+      <ConfirmModal
+        open={pendingChoice === 'decline'}
+        title="Can't make it in person?"
+        message="We'll take you to where you can still send a heartfelt greeting."
+        confirmLabel="Yes, I can't attend"
+        cancelLabel="Never mind"
+        onConfirm={() => {
+          setPendingChoice(null);
+          onOpenGreeting();
+        }}
+        onCancel={() => setPendingChoice(null)}
+      />
     </Scene>
   );
 }

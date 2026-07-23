@@ -14,7 +14,7 @@ const scrollTo = (id) => (e) => {
  * and a floating CTA nudges guests toward the one action that matters —
  * confirming their attendance — once they've scrolled past the card.
  */
-export default function SiteNav() {
+export default function SiteNav({ onBack }) {
   const links = [
     { id: 'rsvp', label: 'Confirm Inv' },
     EVENT.memoryWall.enabled && { id: 'memories', label: 'Memories' },
@@ -62,6 +62,16 @@ export default function SiteNav() {
           the pill itself is interactive. */}
       <header className="pointer-events-none sticky top-0 z-40 flex justify-center px-3 pt-3 sm:pt-4">
         <nav className="pointer-events-auto flex items-center gap-2 rounded-full border border-rose/15 bg-cream/85 px-3 py-2 shadow-lg shadow-rose/20 backdrop-blur-md sm:gap-5 sm:px-5">
+          {onBack && (
+            <button
+              onClick={onBack}
+              aria-label="Back to invitation choice"
+              className="rounded-full p-1.5 text-forest transition-colors hover:bg-forest hover:text-cream"
+              title="Back"
+            >
+              ←
+            </button>
+          )}
           <span className="hidden pl-2 font-script text-2xl leading-none text-rose sm:block">
             {EVENT.celebrant.name} at {EVENT.celebrant.age}
           </span>
