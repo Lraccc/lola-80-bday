@@ -3,9 +3,10 @@
 # You can also create the two services manually; see README.md.
 
 services:
-  # ── Backend: Express API (free tier hibernates when idle) ─────────────────
+  # ── Backend: Express API (free tier hibernates when idle — the frontend's
+  #    intro animation + early /health ping are designed around that) ─────────
   - type: web
-    name: maribel-50-bday-api
+    name: lola-80-bday-api
     runtime: node
     plan: free
     rootDir: backend
@@ -18,18 +19,35 @@ services:
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false # secret — set in the Render dashboard
       - key: FRONTEND_ORIGIN
-        sync: false # e.g. https://maribel-50-bday.onrender.com
+        sync: false # e.g. https://lola-80-bday.onrender.com
 
   # ── Frontend: static site (no hibernation) ────────────────────────────────
   - type: web
-    name: maribel-50-bday
+    name: lola-80-bday
     runtime: static
     rootDir: frontend
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
     envVars:
       - key: VITE_API_URL
-        sync: false # e.g. https://maribel-50-bday-api.onrender.com
+        sync: false # e.g. https://lola-80-bday-api.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+  # ── Greeting frontend: a single large-print "can't attend" form, no intro
+  #    animation or navigation — for guests who may not find the main site
+  #    easy to use. Share its URL directly with them. ─────────────────────────
+  - type: web
+    name: lola-80-bday-greeting
+    runtime: static
+    rootDir: frontend-simple
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false # same backend as the main frontend, e.g. https://lola-80-bday-api.onrender.com
     routes:
       - type: rewrite
         source: /*

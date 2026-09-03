@@ -10,7 +10,7 @@ html {
 }
 
 body {
-  @apply bg-paper text-ink antialiased;
+  @apply bg-cream text-cocoa antialiased;
 }
 
 /* Feathered edges for artwork cutouts from the printed card (InvCard.jpg),
@@ -49,14 +49,11 @@ body {
   mask-image: radial-gradient(70% 70% at 50% 50%, #000 52%, transparent 90%);
 }
 
-/* "Confetti & Ink" spotlight wash used behind the invitation sections:
-   restrained sun/spark glows on the paper background, standing in for the
-   old soft watercolor pastels — kept subtle since it sits behind content
-   and yellow must stay a background glow, never text-level saturation. */
+/* Soft watercolor wash used behind the invitation sections */
 .watercolor-wash {
   background-image:
-    radial-gradient(60rem 40rem at -10% -10%, rgba(255, 183, 0, 0.1), transparent 60%),
-    radial-gradient(50rem 35rem at 110% 15%, rgba(230, 184, 0, 0.08), transparent 60%),
-    radial-gradient(40rem 30rem at 85% 90%, rgba(255, 212, 102, 0.1), transparent 60%),
-    radial-gradient(45rem 40rem at 50% 115%, rgba(255, 212, 0, 0.06), transparent 60%);
+    radial-gradient(60rem 40rem at -10% -10%, rgba(236, 156, 190, 0.16), transparent 60%),
+    radial-gradient(50rem 35rem at 110% 15%, rgba(174, 198, 161, 0.18), transparent 60%),
+    radial-gradient(40rem 30rem at 85% 90%, rgba(201, 162, 75, 0.08), transparent 60%),
+    radial-gradient(45rem 40rem at 50% 115%, rgba(239, 194, 209, 0.2), transparent 60%);
 }

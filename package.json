@@ -1,10 +1,11 @@
 {
-  "name": "maribel-50-bday",
+  "name": "lola-80-bday",
   "private": true,
-  "description": "Digital invitation for Maribel's 50th birthday — monorepo (frontend + backend)",
+  "description": "Digital invitation for Lola Alina's 80th birthday — monorepo (frontend + frontend-simple + backend)",
   "scripts": {
-    "install:all": "cd backend && npm install && cd ../frontend && npm install",
-    "dev": "concurrently -n api,web -c green,magenta \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\""
+    "install:all": "cd backend && npm install && cd ../frontend && npm install && cd ../frontend-simple && npm install",
+    "dev": "concurrently -n api,web -c green,magenta \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "dev:greeting": "concurrently -n api,greeting -c green,yellow \"npm --prefix backend run dev\" \"npm --prefix frontend-simple run dev\""
   },
   "devDependencies": {
     "concurrently": "^9.1.0"
