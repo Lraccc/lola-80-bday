@@ -53,14 +53,14 @@ export default function Slideshow() {
 
   return (
     <div className="fixed inset-0 flex items-center justify-center overflow-hidden bg-black">
-      <Sparkles count={18} colors={['#C9A24B', '#EC9CBE']} />
+      <Sparkles count={18} colors={['#FFEB66', '#FFB700']} />
 
       {!current && (
         <div className="relative z-10 px-8 text-center">
-          <p className="font-script text-5xl text-blush sm:text-7xl">
+          <p className="font-script text-5xl text-paper sm:text-7xl">
             {EVENT.memoryWall.heading}
           </p>
-          <p className="mt-4 animate-shimmer font-display text-xl italic text-cream/70">
+          <p className="mt-4 animate-shimmer font-display text-xl italic text-paper/70">
             Waiting for the first photos…
           </p>
         </div>
@@ -78,15 +78,15 @@ export default function Slideshow() {
           >
             <img
               src={current.url}
-              alt={`${current.name} with Lola`}
+              alt={`${current.name} with ${EVENT.celebrant.name}`}
               className="max-h-[80vh] max-w-full rounded-2xl object-contain shadow-2xl"
             />
             <figcaption className="mt-6 text-center">
-              <p className="font-script text-4xl text-blush sm:text-5xl">
+              <p className="font-script text-4xl text-paper sm:text-5xl">
                 {current.name}
               </p>
               {current.caption && (
-                <p className="mt-1 font-display text-lg italic text-cream/75 sm:text-xl">
+                <p className="mt-1 font-display text-lg italic text-paper/75 sm:text-xl">
                   “{current.caption}”
                 </p>
               )}

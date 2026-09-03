@@ -1,8 +1,8 @@
-# 🦋 Lola Alina's 80th — Digital Invitation
+# 🎉 Maribel's 50th — Digital Invitation
 
-A digital invitation website for Lola's surprise 80th birthday, matching the
-printed card's watercolor-floral look: an animated ~30-second intro, the
-invitation card, an RSVP form, and a live guest wall.
+A digital invitation website for Maribel's 50th birthday: a choice screen
+(open the invitation or send a greeting), the invitation card, an RSVP form,
+and a live guest wall.
 
 | | |
 |---|---|
@@ -12,26 +12,19 @@ invitation card, an RSVP form, and a live guest wall.
 
 **How the cold start is handled:** Render's free web services hibernate when
 idle and take ~30s to wake. The frontend pings `GET /health` the moment the
-page loads, then plays a ~30-second animated intro. By the time the intro ends
-the backend is usually warm; if not, the final scene loops gracefully
-("Lighting the candles…") until the backend answers (capped at +30s), and the
-guest wall / RSVP form retry quietly on their own — a cold backend never looks
-like an error.
+page loads; the RSVP / greeting forms retry quietly on their own if the
+backend is still waking up — a cold backend never looks like an error.
 
 ```
 ├── frontend/          React app (Vite + Tailwind + Framer Motion)
 │   └── src/
-│       ├── config/event.js      ✏️ ALL invitation copy & intro timing
-│       ├── components/          intro scenes, card, RSVP form, guest wall
+│       ├── config/event.js      ✏️ ALL invitation copy
+│       ├── components/          choice screen, card, RSVP form, guest wall
 │       ├── hooks/useBackendWarmup.js
 │       └── lib/api.js
-├── frontend-simple/   Large-print, single-page "can't attend" greeting form —
-│   └── src/           no intro animation or navigation. For guests who may
-│       ├── config.js  ✏️ its copy      not find the main site easy to use;
-│       └── App.jsx                     shares the same backend.
 ├── backend/           Express API (health, guests, rsvp, greetings, photos)
 ├── supabase/schema.sql
-└── render.yaml        Render Blueprint for all three services
+└── render.yaml        Render Blueprint for both services
 ```
 
 ---
@@ -46,19 +39,15 @@ npm install            # root helper (concurrently)
 npm run install:all    # installs backend + frontend deps
 
 # environment files
-cp backend/.env.example backend/.env               # then fill in Supabase keys (step 2)
-cp frontend/.env.example frontend/.env              # defaults work for local dev
-cp frontend-simple/.env.example frontend-simple/.env # defaults work for local dev
+cp backend/.env.example backend/.env    # then fill in Supabase keys (step 2)
+cp frontend/.env.example frontend/.env  # defaults work for local dev
 
 # run the main site + API (API on :3001, site on :5173)
 npm run dev
-
-# or run the greeting form + API instead (site on :5174)
-npm run dev:greeting
 ```
 
-You can also run each side separately: `npm run dev` inside `backend/`,
-`frontend/`, or `frontend-simple/`.
+You can also run each side separately: `npm run dev` inside `backend/` or
+`frontend/`.
 
 > Without Supabase keys the API still boots and `/health` works — `/rsvp` and
 > `/guests` just return a friendly 503 until keys are configured.
@@ -82,24 +71,22 @@ To hide an entry from the guest wall (spam, cancellations), set its
 
 ## 3. Customizing content
 
-- **All invitation copy** (names, date, venue, attire, RSVP deadline, intro
-  captions & timing): [`frontend/src/config/event.js`](frontend/src/config/event.js)
-- **Colors** (sampled from the printed card): `theme.extend.colors` in
+- **All invitation copy** (name, age, date, venue, attire, RSVP deadline):
+  [`frontend/src/config/event.js`](frontend/src/config/event.js)
+- **Colors**: `theme.extend.colors` in
   [`frontend/tailwind.config.js`](frontend/tailwind.config.js)
 - **Fonts**: the Google Fonts `<link>` in
   [`frontend/index.html`](frontend/index.html) + `fontFamily` in the Tailwind config
-- **Intro length**: `INTRO.durationsMs` in `event.js` (currently ~30s total,
-  matched to Render's wake-up time)
-- **Greeting frontend's copy** (heading, intro text, default message, family
-  contact): [`frontend-simple/src/config.js`](frontend-simple/src/config.js)
+- **Invitation card artwork**: `frontend/public/MamaInvitationCard.png`,
+  referenced directly in `frontend/src/components/Invitation.jsx`
 
 ## 4. Deploying to Render
 
 ### Option A — Blueprint (one shot)
 
 Push this repo to GitHub, then in Render: **New → Blueprint** → select the
-repo. [`render.yaml`](render.yaml) defines all three services; you'll be
-prompted for the environment variables below.
+repo. [`render.yaml`](render.yaml) defines both services; you'll be prompted
+for the environment variables below.
 
 ### Option B — manual
 
@@ -118,7 +105,7 @@ Environment variables:
 |---|---|
 | `SUPABASE_URL` | your Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | your service_role key |
-| `FRONTEND_ORIGIN` | comma-separated static site URLs, e.g. `https://lola-80-bday.onrender.com,https://lola-80-bday-greeting.onrender.com` |
+| `FRONTEND_ORIGIN` | the static site URL, e.g. `https://maribel-50-bday.onrender.com` |
 
 **Frontend — New → Static Site**
 
@@ -132,25 +119,15 @@ Environment variables:
 
 | Key | Value |
 |---|---|
-| `VITE_API_URL` | the backend URL, e.g. `https://lola-80-bday-api.onrender.com` |
+| `VITE_API_URL` | the backend URL, e.g. `https://maribel-50-bday-api.onrender.com` |
 
-**Greeting frontend — New → Static Site** (same steps, different root)
+Add a rewrite rule (Static Site → Redirects/Rewrites): `/*` → `/index.html`
+(type: Rewrite).
 
-| Setting | Value |
-|---|---|
-| Root Directory | `frontend-simple` |
-| Build Command | `npm ci && npm run build` |
-| Publish Directory | `dist` |
-| `VITE_API_URL` | same backend URL as above |
-
-For both static sites, add a rewrite rule (Static Site →
-Redirects/Rewrites): `/*` → `/index.html` (type: Rewrite).
-
-> Deploy the backend first, copy its URL into each frontend's `VITE_API_URL`,
-> then deploy the frontends — and set both of their final URLs (comma-
-> separated) back into the backend's `FRONTEND_ORIGIN`. (`VITE_*` vars are
-> baked in at build time, so changing one requires a redeploy of that static
-> site.)
+> Deploy the backend first, copy its URL into the frontend's `VITE_API_URL`,
+> then deploy the frontend — and set its final URL back into the backend's
+> `FRONTEND_ORIGIN`. (`VITE_*` vars are baked in at build time, so changing one
+> requires a redeploy of the static site.)
 
 ## 5. API reference
 
@@ -165,10 +142,10 @@ Redirects/Rewrites): `/*` → `/index.html` (type: Rewrite).
 
 ## 6. Photo wall & OneDrive
 
-Guests can upload a photo of themselves with Lola ("Memories with Lola"
-section). Files are stored in a folder in the host's **OneDrive** (default:
-`Lola 80th Photos`, override with `ONEDRIVE_FOLDER`); Supabase only keeps the
-metadata (`photos` table — flip `approved` to `false` to hide an entry).
+Guests can upload a photo of themselves with the celebrant. Files are stored
+in a folder in the host's **OneDrive** (set via `ONEDRIVE_FOLDER`); Supabase
+only keeps the metadata (`photos` table — flip `approved` to `false` to hide
+an entry).
 
 One-time setup:
 

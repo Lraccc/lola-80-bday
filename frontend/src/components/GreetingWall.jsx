@@ -5,7 +5,7 @@ import { getGreetings } from '../lib/api';
 import { Butterfly, Flourish } from './decor';
 import { useBgMusic } from '../contexts/BgMusicContext';
 
-const AVATAR_COLORS = ['#B4718A', '#87A878', '#C9A24B', '#8E5265', '#E27FA9', '#7A695E'];
+const AVATAR_COLORS = ['#121212', '#454545', '#6B6B6B', '#8c7500'];
 
 function initialsOf(name) {
   return name
@@ -59,32 +59,32 @@ export default function GreetingWall({ refreshKey }) {
   }, [refreshKey]);
 
   return (
-    <div className="rounded-3xl bg-cream px-6 py-5 shadow-xl ring-1 ring-rose/10 sm:px-10">
-      <h3 className="text-center font-script text-4xl text-rose sm:text-5xl">
+    <div className="rounded-3xl bg-paper px-6 py-5 shadow-xl ring-1 ring-sun/10 sm:px-10">
+      <h3 className="text-center font-script text-4xl text-sun sm:text-5xl">
         {EVENT.greetingWall.heading}
       </h3>
       <Flourish className="mx-auto mt-2 w-40" />
-      <p className="mx-auto mt-3 max-w-lg text-center font-body text-xs leading-relaxed text-cocoa-light sm:text-sm">
+      <p className="mx-auto mt-3 max-w-lg text-center font-body text-xs leading-relaxed text-ink-light sm:text-sm">
         {EVENT.greetingWall.subheading}
       </p>
 
       {state.status === 'loading' && (
         <div className="mt-10 flex flex-col items-center text-center">
           <Butterfly className="w-16 animate-float" />
-          <p className="mt-4 animate-shimmer font-display text-lg italic text-cocoa-light">
+          <p className="mt-4 animate-shimmer font-display text-lg italic text-ink-light">
             Gathering the greetings…
           </p>
         </div>
       )}
 
       {state.status === 'error' && (
-        <p className="mt-10 text-center font-display text-lg italic text-cocoa-light">
+        <p className="mt-10 text-center font-display text-lg italic text-ink-light">
           The greetings are taking a little nap. Check back soon!
         </p>
       )}
 
       {state.status === 'ready' && state.greetings.length === 0 && (
-        <p className="mt-10 text-center font-display text-lg italic text-cocoa-light">
+        <p className="mt-10 text-center font-display text-lg italic text-ink-light">
           No greetings yet — the first one will bloom here. 🌸
         </p>
       )}
@@ -98,7 +98,7 @@ export default function GreetingWall({ refreshKey }) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: Math.min(i * 0.06, 0.6) }}
-              className="rounded-2xl bg-white/60 p-4 ring-1 ring-rose/10"
+              className="rounded-2xl bg-white/60 p-4 ring-1 ring-sun/10"
             >
               <div className="flex items-start gap-4">
                 <span
@@ -108,10 +108,10 @@ export default function GreetingWall({ refreshKey }) {
                   {initialsOf(g.name)}
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate font-body text-sm font-semibold text-cocoa">
+                  <p className="truncate font-body text-sm font-semibold text-ink">
                     {g.name}
                   </p>
-                  <p className="mt-1 break-words font-display text-sm italic leading-snug text-cocoa-light">
+                  <p className="mt-1 break-words font-display text-sm italic leading-snug text-ink-light">
                     "{g.message}"
                   </p>
                 </div>
@@ -123,7 +123,7 @@ export default function GreetingWall({ refreshKey }) {
                     <button
                       type="button"
                       onClick={() => setLightboxPhoto(g)}
-                      className="block overflow-hidden rounded-xl ring-1 ring-rose/10 focus:outline-none focus:ring-2 focus:ring-rose"
+                      className="block overflow-hidden rounded-xl ring-1 ring-sun/10 focus:outline-none focus:ring-2 focus:ring-sun"
                     >
                       <img
                         src={g.photoUrl}
@@ -138,7 +138,7 @@ export default function GreetingWall({ refreshKey }) {
                       src={g.videoUrl}
                       controls
                       preload="metadata"
-                      className="w-full rounded-xl ring-1 ring-rose/10"
+                      className="w-full rounded-xl ring-1 ring-sun/10"
                       onPlay={() => bgMusic?.duck()}
                       onPause={() => bgMusic?.release()}
                       onEnded={() => bgMusic?.release()}
@@ -167,8 +167,8 @@ export default function GreetingWall({ refreshKey }) {
               alt={`${lightboxPhoto.name}'s greeting`}
               className="max-h-[78vh] max-w-full rounded-xl shadow-2xl"
             />
-            <p className="mt-4 font-script text-3xl text-blush">{lightboxPhoto.name}</p>
-            <p className="mt-3 font-body text-[0.65rem] uppercase tracking-[0.25em] text-cream/50">
+            <p className="mt-4 font-script text-3xl text-paper">{lightboxPhoto.name}</p>
+            <p className="mt-3 font-body text-[0.65rem] uppercase tracking-[0.25em] text-paper/50">
               tap anywhere to close
             </p>
           </motion.div>

@@ -105,11 +105,11 @@ export default function NoAttendanceForm({ onSuccess }) {
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.7 }}
-        className="relative overflow-hidden rounded-3xl bg-cream px-6 py-14 text-center shadow-xl ring-1 ring-rose/10"
+        className="relative overflow-hidden rounded-3xl bg-paper-deep px-6 py-14 text-center shadow-xl ring-1 ring-sun/10"
       >
         <FallingPetals count={10} />
-        <p className="relative font-script text-5xl text-rose">Thank you!</p>
-        <p className="relative mx-auto mt-4 max-w-sm font-display text-lg italic text-cocoa-light">
+        <p className="relative font-script text-5xl text-sun">Thank you!</p>
+        <p className="relative mx-auto mt-4 max-w-sm font-display text-lg italic text-ink-light">
           Your greeting has been sent — it will mean the world to {EVENT.celebrant.name}.
         </p>
       </motion.div>
@@ -122,18 +122,18 @@ export default function NoAttendanceForm({ onSuccess }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 8 }}
       transition={{ duration: 0.35 }}
-      className="relative w-full max-w-2xl rounded-[2rem] bg-cream px-5 py-6 shadow-2xl ring-1 ring-rose/10 sm:px-8 sm:py-8"
+      className="relative w-full max-w-2xl rounded-[2rem] bg-paper-deep px-5 py-6 shadow-2xl ring-1 ring-sun/10 sm:px-8 sm:py-8"
     >
-      <p className="whitespace-pre-line font-script text-4xl text-rose-deep sm:text-5xl">
+      <p className="whitespace-pre-line font-script text-4xl text-sun-deep sm:text-5xl">
         {EVENT.greetings.heading}
       </p>
-      <p className="mt-4 max-w-xl font-body text-sm leading-relaxed text-cocoa-light sm:text-base">
+      <p className="mt-4 max-w-xl font-body text-sm leading-relaxed text-ink-light sm:text-base">
         {EVENT.greetings.intro}
       </p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-5">
         <label className="block">
-          <span className="font-body text-xs font-bold uppercase tracking-[0.15em] text-cocoa">
+          <span className="font-body text-xs font-bold uppercase tracking-[0.15em] text-ink">
             Your name *
           </span>
           <input
@@ -143,13 +143,13 @@ export default function NoAttendanceForm({ onSuccess }) {
             maxLength={80}
             required
             placeholder="e.g. Maria Santos"
-            className="mt-2 w-full rounded-xl border border-rose/20 bg-white/70 px-4 py-3 font-body text-sm text-cocoa placeholder:text-cocoa/35 focus:border-rose focus:outline-none focus:ring-2 focus:ring-rose/20"
+            className="mt-2 w-full rounded-xl border border-sun/20 bg-white/70 px-4 py-3 font-body text-sm text-ink placeholder:text-ink/35 focus:border-sun focus:outline-none focus:ring-2 focus:ring-sun/20"
           />
         </label>
 
         <label className="block">
-          <span className="font-body text-xs font-bold uppercase tracking-[0.15em] text-cocoa">
-            Message for Lola Alina *
+          <span className="font-body text-xs font-bold uppercase tracking-[0.15em] text-ink">
+            Message for {EVENT.celebrant.name} *
           </span>
           <textarea
             value={form.message}
@@ -158,23 +158,23 @@ export default function NoAttendanceForm({ onSuccess }) {
             rows={4}
             required
             placeholder="Send your heartfelt note, blessings, and surprise wishes…"
-            className="mt-2 w-full resize-none rounded-xl border border-rose/20 bg-white/70 px-4 py-3 font-body text-sm text-cocoa placeholder:text-cocoa/35 focus:border-rose focus:outline-none focus:ring-2 focus:ring-rose/20"
+            className="mt-2 w-full resize-none rounded-xl border border-sun/20 bg-white/70 px-4 py-3 font-body text-sm text-ink placeholder:text-ink/35 focus:border-sun focus:outline-none focus:ring-2 focus:ring-sun/20"
           />
         </label>
 
-        <p className="font-body text-xs italic text-cocoa-light">
+        <p className="font-body text-xs italic text-ink-light">
           Attach a picture, a video, or both — whatever you'd like to share.
         </p>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl bg-blush-light/50 p-4 ring-1 ring-rose/10">
-            <p className="font-body text-xs font-bold uppercase tracking-[0.15em] text-cocoa">
+          <div className="rounded-2xl bg-paper-deep/50 p-4 ring-1 ring-sun/10">
+            <p className="font-body text-xs font-bold uppercase tracking-[0.15em] text-ink">
               Picture greeting
             </p>
             <button
               type="button"
               onClick={() => photoRef.current?.click()}
-              className="mt-3 flex h-40 w-full items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-rose/25 bg-white/75 transition-colors hover:border-rose/50"
+              className="mt-3 flex h-40 w-full items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-sun/25 bg-white/75 transition-colors hover:border-sun/50"
             >
               {photoPreview ? (
                 <img
@@ -183,7 +183,7 @@ export default function NoAttendanceForm({ onSuccess }) {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <span className="px-3 text-center font-body text-xs text-cocoa-light">
+                <span className="px-3 text-center font-body text-xs text-ink-light">
                   Tap to choose
                   <br />a picture
                 </span>
@@ -198,31 +198,31 @@ export default function NoAttendanceForm({ onSuccess }) {
             />
           </div>
 
-          <div className="rounded-2xl bg-blush-light/50 p-4 ring-1 ring-rose/10">
-            <p className="font-body text-xs font-bold uppercase tracking-[0.15em] text-cocoa">
+          <div className="rounded-2xl bg-paper-deep/50 p-4 ring-1 ring-sun/10">
+            <p className="font-body text-xs font-bold uppercase tracking-[0.15em] text-ink">
               Video greeting
             </p>
             <button
               type="button"
               onClick={() => videoRef.current?.click()}
-              className="mt-3 flex h-40 w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-rose/25 bg-white/75 px-4 text-center transition-colors hover:border-rose/50"
+              className="mt-3 flex h-40 w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-sun/25 bg-white/75 px-4 text-center transition-colors hover:border-sun/50"
             >
               {video ? (
                 <>
                   <span className="text-3xl" aria-hidden="true">
                     🎥
                   </span>
-                  <span className="mt-2 break-all font-body text-xs text-cocoa-light">
+                  <span className="mt-2 break-all font-body text-xs text-ink-light">
                     {video.name}
                   </span>
                 </>
               ) : (
-                <span className="px-3 font-body text-xs text-cocoa-light">
+                <span className="px-3 font-body text-xs text-ink-light">
                   Tap to choose<br />a video
                 </span>
               )}
             </button>
-            <p className="mt-2 text-center font-body text-[0.65rem] text-cocoa-light">
+            <p className="mt-2 text-center font-body text-[0.65rem] text-ink-light">
               Up to ~5 minutes ({MAX_VIDEO_BYTES / 1024 / 1024}MB max)
             </p>
             <input
@@ -252,7 +252,7 @@ export default function NoAttendanceForm({ onSuccess }) {
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="rounded-xl bg-blush-light px-4 py-3 text-center font-body text-xs text-mauve-deep sm:text-sm"
+              className="rounded-xl bg-paper-deep px-4 py-3 text-center font-body text-xs text-ink-deep sm:text-sm"
               role="alert"
             >
               {error}
@@ -263,7 +263,7 @@ export default function NoAttendanceForm({ onSuccess }) {
         <button
           type="submit"
           disabled={status === 'sending'}
-          className="w-full rounded-full bg-rose px-8 py-3.5 font-body text-sm font-semibold uppercase tracking-[0.2em] text-white shadow-lg transition-all hover:bg-rose-deep hover:shadow-xl active:scale-[0.99] disabled:cursor-wait disabled:opacity-60"
+          className="w-full rounded-full bg-sun px-8 py-3.5 font-body text-sm font-semibold uppercase tracking-[0.2em] text-ink shadow-lg transition-all hover:bg-sun-deep hover:shadow-xl active:scale-[0.99] disabled:cursor-wait disabled:opacity-60"
         >
           {status === 'sending' ? 'Uploading… this can take a few minutes for longer videos' : EVENT.greetings.buttonLabel}
         </button>

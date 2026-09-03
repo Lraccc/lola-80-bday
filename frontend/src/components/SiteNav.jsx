@@ -61,27 +61,24 @@ export default function SiteNav({ onBack }) {
           content. pointer-events pass through the transparent margins so only
           the pill itself is interactive. */}
       <header className="pointer-events-none sticky top-0 z-40 flex justify-center px-3 pt-3 sm:pt-4">
-        <nav className="pointer-events-auto flex items-center gap-2 rounded-full border border-rose/15 bg-cream/85 px-3 py-2 shadow-lg shadow-rose/20 backdrop-blur-md sm:gap-5 sm:px-5">
+        <nav className="pointer-events-auto flex items-center gap-2 rounded-full border border-sun/15 bg-paper/85 px-3 py-2 shadow-lg shadow-sun/20 backdrop-blur-md sm:gap-5 sm:px-5">
           {onBack && (
             <button
               onClick={onBack}
               aria-label="Back to invitation choice"
-              className="rounded-full p-1.5 text-forest transition-colors hover:bg-forest hover:text-cream"
+              className="rounded-full p-1.5 text-ink transition-colors hover:bg-ink hover:text-paper"
               title="Back"
             >
               ←
             </button>
           )}
-          <span className="hidden pl-2 font-script text-2xl leading-none text-rose sm:block">
-            {EVENT.celebrant.name} at {EVENT.celebrant.age}
-          </span>
           <ul className="flex items-center gap-1 sm:gap-2">
             {links.map((l) => (
               <li key={l.id}>
                 <a
                   href={`#${l.id}`}
                   onClick={scrollTo(l.id)}
-                  className="block rounded-full px-3 py-1.5 font-body text-[0.7rem] font-semibold uppercase tracking-[0.15em] text-forest transition-colors hover:bg-forest hover:text-cream sm:text-xs"
+                  className="block rounded-full px-3 py-1.5 font-body text-[0.7rem] font-semibold uppercase tracking-[0.15em] text-ink transition-colors hover:bg-ink hover:text-paper sm:text-xs"
                 >
                   {l.label}
                 </a>
@@ -96,7 +93,7 @@ export default function SiteNav({ onBack }) {
         href="#rsvp"
         onClick={scrollTo('rsvp')}
         aria-hidden={!showFab}
-        className={`fixed bottom-5 right-5 z-40 whitespace-nowrap rounded-full bg-rose px-5 py-3 font-body text-sm font-semibold tracking-wide text-cream shadow-xl ring-1 ring-white/30 transition-all duration-300 hover:scale-105 hover:bg-rose-deep active:scale-95 ${
+        className={`fixed bottom-5 right-5 z-40 whitespace-nowrap rounded-full bg-sun px-5 py-3 font-body text-sm font-semibold tracking-wide text-ink shadow-xl ring-1 ring-black/10 transition-all duration-300 hover:scale-105 hover:bg-sun-deep active:scale-95 ${
           showFab ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'
         }`}
       >

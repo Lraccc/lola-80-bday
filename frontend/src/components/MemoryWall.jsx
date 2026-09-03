@@ -45,7 +45,7 @@ export default function MemoryWall() {
   };
 
   return (
-    <div className="overflow-hidden rounded-3xl bg-cream shadow-xl ring-1 ring-rose/10">
+    <div className="overflow-hidden rounded-3xl bg-paper shadow-xl ring-1 ring-sun/10">
       <button
         type="button"
         onClick={toggle}
@@ -56,11 +56,11 @@ export default function MemoryWall() {
           <span className="text-2xl leading-none sm:text-3xl" aria-hidden="true">
             📸
           </span>
-          <h3 className="font-script text-3xl text-rose sm:text-4xl">
+          <h3 className="font-script text-3xl text-sun sm:text-4xl">
             {EVENT.memoryWall.heading}
           </h3>
         </span>
-        <span className="shrink-0 rounded-full border border-rose/40 bg-rose/5 px-4 py-2 font-body text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-rose transition-colors group-hover:bg-rose group-hover:text-white sm:text-xs">
+        <span className="shrink-0 rounded-full border border-sun/40 bg-sun/5 px-4 py-2 font-body text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-sun transition-colors group-hover:bg-sun group-hover:text-white sm:text-xs">
           {open ? 'Tap to close' : 'Please open to view'}
         </span>
       </button>
@@ -77,7 +77,7 @@ export default function MemoryWall() {
           >
             <div className="px-6 pb-6 sm:px-10">
               <Flourish className="mx-auto w-40" />
-              <p className="mx-auto mb-6 mt-4 max-w-lg text-center font-body text-xs leading-relaxed text-cocoa-light sm:text-sm">
+              <p className="mx-auto mb-6 mt-4 max-w-lg text-center font-body text-xs leading-relaxed text-ink-light sm:text-sm">
                 {EVENT.memoryWall.subheading}
               </p>
               <UploadCard
@@ -87,20 +87,20 @@ export default function MemoryWall() {
       {photos === null && !loadFailed && (
         <div className="mt-10 flex flex-col items-center text-center">
           <Butterfly className="w-16 animate-float" />
-          <p className="mt-4 animate-shimmer font-display text-lg italic text-cocoa-light">
+          <p className="mt-4 animate-shimmer font-display text-lg italic text-ink-light">
             Gathering the memories…
           </p>
         </div>
       )}
 
       {loadFailed && (
-        <p className="mt-10 text-center font-display text-lg italic text-cocoa-light">
+        <p className="mt-10 text-center font-display text-lg italic text-ink-light">
           The photo wall is taking a little nap. Check back soon!
         </p>
       )}
 
       {photos && photos.length === 0 && (
-        <p className="mt-10 text-center font-display text-lg italic text-cocoa-light">
+        <p className="mt-10 text-center font-display text-lg italic text-ink-light">
           No photos yet — share the first memory! 📸
         </p>
       )}
@@ -116,11 +116,11 @@ export default function MemoryWall() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
-              className="group relative block w-full overflow-hidden rounded-2xl ring-1 ring-rose/10 focus:outline-none focus:ring-2 focus:ring-rose"
+              className="group relative block w-full overflow-hidden rounded-2xl ring-1 ring-sun/10 focus:outline-none focus:ring-2 focus:ring-sun"
             >
               <img
                 src={p.url}
-                alt={`${p.name} with Lola`}
+                alt={`${p.name} with ${EVENT.celebrant.name}`}
                 loading="lazy"
                 className="w-full transition-transform duration-500 group-hover:scale-105"
               />
@@ -150,16 +150,16 @@ export default function MemoryWall() {
               initial={{ scale: 0.92 }}
               animate={{ scale: 1 }}
               src={lightbox.url}
-              alt={`${lightbox.name} with Lola`}
+              alt={`${lightbox.name} with ${EVENT.celebrant.name}`}
               className="max-h-[78vh] max-w-full rounded-xl shadow-2xl"
             />
-            <p className="mt-4 font-script text-3xl text-blush">{lightbox.name}</p>
+            <p className="mt-4 font-script text-3xl text-paper">{lightbox.name}</p>
             {lightbox.caption && (
-              <p className="mt-1 max-w-md text-center font-display text-base italic text-cream/80">
+              <p className="mt-1 max-w-md text-center font-display text-base italic text-paper/80">
                 “{lightbox.caption}”
               </p>
             )}
-            <p className="mt-3 font-body text-[0.65rem] uppercase tracking-[0.25em] text-cream/50">
+            <p className="mt-3 font-body text-[0.65rem] uppercase tracking-[0.25em] text-paper/50">
               tap anywhere to close
             </p>
           </motion.div>
@@ -231,19 +231,19 @@ function UploadCard({ onUploaded }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-auto max-w-xl rounded-2xl bg-white/60 p-5 ring-1 ring-rose/10"
+      className="mx-auto max-w-xl rounded-2xl bg-white/60 p-5 ring-1 ring-sun/10"
     >
       <div className="flex flex-col gap-4 sm:flex-row">
         {/* photo picker / preview */}
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="flex h-36 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-rose/30 bg-blush-light/50 transition-colors hover:border-rose/60 sm:w-36"
+          className="flex h-36 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-sun/30 bg-paper-light/50 transition-colors hover:border-sun/60 sm:w-36"
         >
           {preview ? (
             <img src={preview} alt="preview" className="h-full w-full object-cover" />
           ) : (
-            <span className="px-3 text-center font-body text-xs text-cocoa-light">
+            <span className="px-3 text-center font-body text-xs text-ink-light">
               📸 Tap to choose
               <br />a photo
             </span>
@@ -264,7 +264,7 @@ function UploadCard({ onUploaded }) {
             onChange={(e) => setName(e.target.value)}
             maxLength={80}
             placeholder="Your name"
-            className="w-full rounded-xl border border-rose/20 bg-white/70 px-4 py-2.5 font-body text-sm text-cocoa placeholder:text-cocoa/35 focus:border-rose focus:outline-none focus:ring-2 focus:ring-rose/20"
+            className="w-full rounded-xl border border-sun/20 bg-white/70 px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink/35 focus:border-sun focus:outline-none focus:ring-2 focus:ring-sun/20"
           />
           <input
             type="text"
@@ -272,12 +272,12 @@ function UploadCard({ onUploaded }) {
             onChange={(e) => setCaption(e.target.value)}
             maxLength={140}
             placeholder="A short caption (optional)"
-            className="w-full rounded-xl border border-rose/20 bg-white/70 px-4 py-2.5 font-body text-sm text-cocoa placeholder:text-cocoa/35 focus:border-rose focus:outline-none focus:ring-2 focus:ring-rose/20"
+            className="w-full rounded-xl border border-sun/20 bg-white/70 px-4 py-2.5 font-body text-sm text-ink placeholder:text-ink/35 focus:border-sun focus:outline-none focus:ring-2 focus:ring-sun/20"
           />
           <button
             type="submit"
             disabled={status === 'sending'}
-            className="w-full rounded-full bg-rose px-6 py-2.5 font-body text-xs font-semibold uppercase tracking-[0.2em] text-white shadow transition-all hover:bg-rose-deep active:scale-[0.99] disabled:cursor-wait disabled:opacity-60"
+            className="w-full rounded-full bg-sun px-6 py-2.5 font-body text-xs font-semibold uppercase tracking-[0.2em] text-white shadow transition-all hover:bg-sun-deep active:scale-[0.99] disabled:cursor-wait disabled:opacity-60"
           >
             {status === 'sending' ? 'Uploading…' : 'Add our photo 📸'}
           </button>
@@ -290,7 +290,7 @@ function UploadCard({ onUploaded }) {
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="mt-3 rounded-xl bg-blush-light px-4 py-2.5 text-center font-body text-xs text-mauve-deep"
+            className="mt-3 rounded-xl bg-paper-light px-4 py-2.5 text-center font-body text-xs text-ink-deep"
             role="alert"
           >
             {error}
@@ -301,7 +301,7 @@ function UploadCard({ onUploaded }) {
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="mt-3 rounded-xl bg-sage-light px-4 py-2.5 text-center font-body text-xs text-forest"
+            className="mt-3 rounded-xl bg-charcoal-light px-4 py-2.5 text-center font-body text-xs text-ink"
           >
             Thank you! Your memory is on the wall. 💐
           </motion.p>

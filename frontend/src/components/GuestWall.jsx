@@ -4,7 +4,7 @@ import { EVENT } from '../config/event';
 import { getGuests } from '../lib/api';
 import { Butterfly, Flourish } from './decor';
 
-const AVATAR_COLORS = ['#B4718A', '#87A878', '#C9A24B', '#8E5265', '#E27FA9', '#7A695E'];
+const AVATAR_COLORS = ['#121212', '#454545', '#6B6B6B', '#8c7500'];
 
 function initialsOf(name) {
   return name
@@ -69,18 +69,18 @@ export default function GuestWall({ refreshKey }) {
   }, [refreshKey]);
 
   return (
-    <div className="rounded-3xl bg-cream px-6 py-5 shadow-xl ring-1 ring-rose/10 sm:px-10">
+    <div className="rounded-3xl bg-paper px-6 py-5 shadow-xl ring-1 ring-sun/10 sm:px-10">
       <button
         type="button"
         onClick={() => setIsOpen((o) => !o)}
         aria-expanded={isOpen}
         className="flex w-full flex-col items-center text-center"
       >
-        <h3 className="font-script text-4xl text-rose sm:text-5xl">
+        <h3 className="font-script text-4xl text-sun sm:text-5xl">
           {EVENT.guestWall.heading}
         </h3>
         <Flourish className="mx-auto mt-2 w-40" />
-        <span className="mt-3 inline-flex items-center gap-1.5 font-body text-xs font-semibold uppercase tracking-[0.2em] text-mauve">
+        <span className="mt-3 inline-flex items-center gap-1.5 font-body text-xs font-semibold uppercase tracking-[0.2em] text-ink">
           {isOpen ? 'Tap to hide' : "Tap to see who's celebrating with us"}
           <svg
             viewBox="0 0 20 20"
@@ -109,27 +109,27 @@ export default function GuestWall({ refreshKey }) {
             {state.status === 'loading' && (
               <div className="mt-10 flex flex-col items-center text-center">
                 <Butterfly className="w-16 animate-float" />
-                <p className="mt-4 animate-shimmer font-display text-lg italic text-cocoa-light">
+                <p className="mt-4 animate-shimmer font-display text-lg italic text-ink-light">
                   Waking up the guest book…
                 </p>
               </div>
             )}
 
             {state.status === 'error' && (
-              <p className="mt-10 text-center font-display text-lg italic text-cocoa-light">
+              <p className="mt-10 text-center font-display text-lg italic text-ink-light">
                 The guest book is taking a little nap. Check back soon!
               </p>
             )}
 
             {state.status === 'ready' && state.guests.length === 0 && (
-              <p className="mt-10 text-center font-display text-lg italic text-cocoa-light">
+              <p className="mt-10 text-center font-display text-lg italic text-ink-light">
                 Be the first to RSVP — your name will bloom here. 🌸
               </p>
             )}
 
             {state.status === 'ready' && state.guests.length > 0 && (
               <>
-                <p className="mt-4 text-center font-body text-xs uppercase tracking-[0.25em] text-cocoa-light">
+                <p className="mt-4 text-center font-body text-xs uppercase tracking-[0.25em] text-ink-light">
                   {state.totalGuests} {state.totalGuests === 1 ? 'guest' : 'guests'} celebrating
                 </p>
                 <ul className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -140,7 +140,7 @@ export default function GuestWall({ refreshKey }) {
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.5, delay: Math.min(i * 0.06, 0.6) }}
-                      className="flex items-start gap-4 rounded-2xl bg-white/60 p-4 ring-1 ring-rose/10"
+                      className="flex items-start gap-4 rounded-2xl bg-white/60 p-4 ring-1 ring-sun/10"
                     >
                       <span
                         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-body text-sm font-bold text-white shadow-sm"
@@ -149,10 +149,10 @@ export default function GuestWall({ refreshKey }) {
                         {initialsOf(g.name)}
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate font-body text-sm font-semibold text-cocoa">
+                        <p className="truncate font-body text-sm font-semibold text-ink">
                           {g.name}
                           {g.guest_count > 1 && (
-                            <span className="ml-2 rounded-full bg-blush px-2 py-0.5 text-[0.65rem] font-bold text-mauve">
+                            <span className="ml-2 rounded-full bg-paper px-2 py-0.5 text-[0.65rem] font-bold text-ink">
                               +{g.guest_count - 1}
                             </span>
                           )}
@@ -164,7 +164,7 @@ export default function GuestWall({ refreshKey }) {
                               const { truncated, full, isTruncated } = truncateMessage(g.message);
                               return (
                                 <>
-                                  <p className="break-words font-display text-sm italic leading-snug text-cocoa-light">
+                                  <p className="break-words font-display text-sm italic leading-snug text-ink-light">
                                     "{isExpanded ? full : truncated}"
                                   </p>
                                   {isTruncated && (
@@ -179,7 +179,7 @@ export default function GuestWall({ refreshKey }) {
                                         }
                                         setExpandedMessages(updated);
                                       }}
-                                      className="mt-1 font-body text-xs font-semibold text-rose hover:underline"
+                                      className="mt-1 font-body text-xs font-semibold text-sun hover:underline"
                                     >
                                       {isExpanded ? 'See less' : 'See more'}
                                     </button>
